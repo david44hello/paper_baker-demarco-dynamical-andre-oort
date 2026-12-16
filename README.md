@@ -1,7 +1,8 @@
 # The Baker–DeMarco (2013) Dynamical André–Oort Conjecture Proved in Every Dimension
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1.13` (December 16, 2026)
+**Release:** `v1.13` (December 16, 2026)  
+**Preprint Archive (Zenodo Concept DOI):** [10.5281/zenodo.25279919](https://doi.org/10.5281/zenodo.25279919)
 
 This repository contains the frozen manuscript (`v1.13`) and Lean 4 formalization companion for *The Baker–DeMarco (2013) Dynamical André–Oort Conjecture Proved in Every Dimension*.
 

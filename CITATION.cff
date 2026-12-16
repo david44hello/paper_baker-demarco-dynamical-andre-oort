@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use this manuscript or Lean 4 companion, please cite it as below."
-title: "The Baker–DeMarco (2013) Dynamical André–Oort Conjecture Proved in Every Dimension"
+message: "If you use the Lean 4 companion in this repository, please cite the accompanying manuscript below."
+title: "The Baker–DeMarco (2013) Dynamical André–Oort Conjecture Proved in Every Dimension (Lean 4 Companion)"
 type: software
 authors:
   - family-names: "Goel"
@@ -10,3 +10,13 @@ version: "1.13"
 date-released: "2026-12-16"
 repository-code: "https://github.com/david44hello/paper_baker-demarco-dynamical-andre-oort"
 license: "Apache-2.0"
+preferred-citation:
+  type: article
+  title: "The Baker–DeMarco (2013) Dynamical André–Oort Conjecture Proved in Every Dimension"
+  authors:
+    - family-names: "Goel"
+      given-names: "Dave"
+      orcid: "https://orcid.org/0009-0008-7568-1943"
+  year: 2026
+  doi: "10.5281/zenodo.25279919"
+  url: "https://doi.org/10.5281/zenodo.25279919"
