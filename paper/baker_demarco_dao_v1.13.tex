@@ -1,0 +1,769 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,graphicx,tabularx}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false,hyperfootnotes=false]{hyperref}
+
+\hypersetup{
+  pdftitle={The Baker--DeMarco (2013) Dynamical Andr\'e--Oort Conjecture Proved in Every Dimension},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openquestion}[theorem]{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\PP}{\mathbf{P}}
+\newcommand{\CC}{\mathbf{C}}
+\newcommand{\QQ}{\mathbf{Q}}
+\newcommand{\ZZ}{\mathbf{Z}}
+\newcommand{\Md}{\mathrm{M}_d}
+\newcommand{\hhat}{\widehat{h}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\graph}{\operatorname{graph}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\id}{\mathrm{id}}
+
+\title[The Baker--DeMarco Dynamical Andr\'e--Oort Conjecture]{The Baker--DeMarco (2013) Dynamical Andr\'e--Oort Conjecture Proved in Every Dimension}
+\author{Dave Goel}
+\subjclass[2020]{Primary 37F46, 37P45; Secondary 37P30, 11G50, 32U40}
+\keywords{dynamical Andr\'e--Oort conjecture, postcritically finite rational maps, bifurcation currents, canonical heights, unlikely intersections}
+
+\makeatletter
+\g@addto@macro\@setauthors{\par\medskip\centering\footnotesize\mdseries\normalfont First version: December 16, 2026. This version: December 16, 2026.\par}
+\makeatother
+
+\begin{document}
+
+\begin{abstract}
+We prove the dynamical Andr\'e--Oort conjecture of Baker and DeMarco in every dimension. An irreducible complex algebraic family of critically marked rational maps of degree $d \ge 2$ and moduli dimension $r$ contains a Zariski-dense set of postcritically finite parameters if and only if at most $r$ of its critical points are dynamically independent. When this holds and the family does not lie in the flexible Latt\`es locus, we obtain $r$ independent critical points such that every other wandering critical point forms a pair on a preperiodic algebraic correspondence with one of them. Over $\overline{\QQ}$, the same condition characterizes Zariski density of parameters with arbitrarily small total critical canonical height. The core input is a marked-point exchange theorem over number fields for nonexceptional families with a generic sequence of small parameters. Eighteen steps in the proofs of these results are verified in Lean.\footnotemark
+\end{abstract}
+
+\maketitle
+\footnotetext[1]{In the Lean~4 companion, we verify eighteen algebraic, combinatorial, measure-theoretic, arithmetic, and real-analytic steps of the proofs; Theorems~A and~B themselves remain outside the formalization, since Lean's library lacks bifurcation currents and adelic line bundles. We checked the companion with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. The verified steps include the degree recurrence and ramification identity of \S3, the dyadic scale-crossing estimate of \S4, the interpolation, intersection-bound, and charged-curve preperiodicity steps of \S7, the top-power identity, canonical height, uniform height estimate over a fixed field, and divisor exclusion given a uniform integral bound in \S8, the zero-height criterion, basis selection, volume-concavity exchange, and mark replacement of \S9, and the pigeonhole, whole-fiber avoidance, finite-fiber orbit, and contraction-landing steps of \S10; two steps are proved given the Riemann--Hurwitz formula and Northcott finiteness. Lean source: \url{https://github.com/david44hello/paper_baker-demarco-dynamical-andre-oort}}
+\setcounter{footnote}{1}
+
+\section{Introduction}
+
+In the moduli space $\Md$ of degree-$d$ rational maps on $\PP^1$, postcritically finite (PCF) maps play the role that complex multiplication points play in Shimura varieties. An irreducible algebraic subvariety of $\Md$ containing a Zariski-dense set of PCF parameters is called \emph{PCF-special}. Motivated by the classical Andr\'e--Oort conjecture, Baker and DeMarco~\cite[Conjecture~1.10]{BD} conjectured that an irreducible algebraic subvariety of $\Md$ is PCF-special if and only if it has at most as many dynamically independent critical points as its dimension. The problem appears as Conjecture~2.2 on the AIM Problem List for postcritically finite dynamics~\cite{Hutz14} and as Conjecture~11.5 in the survey of Benedetto, Ingram, Jones, Manes, Silverman, and Tucker~\cite{BIJMST}, and DeMarco highlighted it in her 2018 ICM lecture~\cite{DeM18}. While Ji and Xie~\cite[Theorems~1.2 and~1.3]{JX} proved the curve case $r = 1$ for rational maps (compare~\cite[\S1.1]{DMY} for earlier work on polynomial curves), DeMarco, Mavraki, and Ye~\cite[\S1.1]{DMY} observed that no classification of PCF-special subvarieties was known in any moduli dimension $r > 1$.
+
+In this paper, we prove Baker and DeMarco's conjecture in every dimension $r \ge 0$. When the PCF parameters are dense and the family lies outside the flexible Latt\`es locus, we show that every wandering critical point lies on a preperiodic correspondence with one of $r$ independent critical points. Over $\overline{\QQ}$, we also establish the Bogomolov-type equivalence for arbitrarily small critical canonical height, and over number fields we prove a marked-point exchange theorem answering Question~1.9 of DeMarco, Mavraki, and Ye~\cite{DMY} under an additional arithmetic hypothesis.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_before_after_dao.pdf}
+\caption{Classification of algebraic families $V$ of critically marked rational maps by moduli dimension $r = \dim(\mathrm{im}(V) \subset \Md)$ and maximal number $k$ of dynamically independent critical points (off the flexible Latt\`es locus, $k \ge r$ always by~\S9; the sole cell with $k < r$ that occurs is the flexible Latt\`es curve $(1, 0)$). Top panel (a): only points ($r=0$) and curves ($r=1$) were previously classified~\cite{JX} (see also~\cite{BD} and~\cite[\S1.1]{DMY}), while every higher dimension $r \ge 2$ remained open~\cite[\S1.1]{DMY}. Bottom panel (b): this paper (Theorem~A) resolves every dimension $r \ge 0$ along the exact threshold $k \le r$.}
+\label{fig:before-after}
+\end{figure}
+
+An algebraic family consists of an irreducible complex quasi-projective variety $V$, a morphism from $V$ to the space of rational maps of degree $d \ge 2$ on $\PP^1$, and sections marking the $2d - 2$ critical points with multiplicity. We write $f$ for the map over the function field $\CC(V)$ and $r$ for the dimension of the image of $V$ in the moduli space $\Md$ of $\mathrm{PGL}_2$-conjugacy classes. A parameter $s \in V$ is \emph{postcritically finite} (PCF) if every critical point of $f_s$ has a finite forward orbit. Recall that the \emph{flexible Latt\`es locus} in $\Md$ consists of the conjugacy classes of Latt\`es maps induced by affine endomorphisms $t \mapsto m t + b$ of an elliptic curve modulo $\pm 1$ with $m \in \ZZ$, $|m| \ge 2$ (so $d = m^2$), and $2b = 0$; they move in one-parameter families as the elliptic curve varies.
+
+Following~\cite[\S1.4]{BD}, we call a tuple of marks \emph{dynamically dependent} if, over the function field, it belongs to the zero set of a nonzero multihomogeneous equation that the diagonal action of $f$ carries into itself. The zero set may be reducible. A tuple is \emph{independent} if no such relation exists. A single mark is independent if and only if its generic orbit is infinite; we call such a mark \emph{wandering}. A \emph{correspondence} is an algebraic curve in $\PP^1 \times \PP^1$ whose projections to both factors are finite and surjective, and preperiodicity refers to forward images under $(f, f)$. We allow geometric correspondences over an algebraic closure of the function field.
+
+\begin{theoremA}
+Let $V$ be an irreducible complex algebraic family of critically marked rational maps of degree $d \ge 2$ with moduli dimension $r \ge 0$. The PCF parameters are Zariski dense in $V$ if and only if at most $r$ critical points are dynamically independent. When these conditions hold and the image of $V$ in $\Md$ does not lie in the flexible Latt\`es locus, there exist $r$ independent critical points such that every other wandering critical point forms a pair on a preperiodic correspondence with one of those $r$ points. When $V$ is defined over $\overline{\QQ}$, these conditions are also equivalent to Zariski density, for every $\epsilon > 0$, of algebraic parameters $s \in V(\overline{\QQ})$ satisfying
+\begin{equation}\label{eq:small-crit-height}
+\sum_{c\ \mathrm{critical}} \hhat_{f_s}(c(s)) < \epsilon,
+\end{equation}
+where $\hhat_g(x) = \lim_{n \to \infty} d^{-n} h(g^n(x))$ is the Call--Silverman canonical height for the absolute logarithmic Weil height $h$.
+\end{theoremA}
+
+Figure~\ref{fig:before-after} contrasts the earlier one-dimensional classification with Theorem~A across all moduli dimensions $r \ge 0$, and Table~\ref{tab:comparison} summarizes the main advances. For the sufficiency direction in~\S10, we prove the converse in detail by choosing cycles that avoid a whole-fiber locus (compare the remark after~\cite[Conjecture~1.10]{BD}).
+
+\begin{table}[t]
+\centering
+\caption{Previously known results versus the main theorems of this paper.}
+\label{tab:comparison}
+\small
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+\toprule
+Problem & Previously known & This paper \\
+\midrule
+PCF-special curves ($r = 1$) & Rational maps~\cite{JX}; special families earlier~\cite{BD}; polynomial curves, see~\cite[\S1.1]{DMY} & Recovered as the $r = 1$ case of Theorem~A \\
+PCF-special subvarieties ($r \ge 2$) & Open in every dimension $r > 1$~\cite[\S1.1]{DMY} & Classified for all $r \ge 0$ (Theorem~A) \\
+Small critical height over $\overline{\QQ}$ & Curves $r = 1$~\cite{JX} & Every dimension $r \ge 0$ (Theorem~A) \\
+Critical orbit structure ($r \ge 2$) & No general pairwise description & Basis of $r$ marks and pairwise correspondences \\
+Converse ($k \le r \Rightarrow$ dense PCF) & Remark after~\cite[Conj.~1.10]{BD} & Full proof with whole-fiber avoidance (\S10) \\
+Top-product exchange~\cite[Q.~1.9]{DMY} & Answered only in special one-parameter cases~\cite[\S1]{DMY} & All $r \ge 1$ under the small-height hypothesis (Theorem~B) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+DeMarco, Mavraki, and Ye~\cite[Questions~1.9--1.10]{DMY} asked what dynamical information is carried by individual top wedge products of bifurcation currents. Our second main result answers~\cite[Question~1.9]{DMY} under an additional arithmetic small-height hypothesis. Recall that a rational map is \emph{exceptional} if it is a Latt\`es map or is conjugate to $z^{\pm d}$ or to a signed Chebyshev map, and that a sequence $(s_j)$ in $S(\overline{\QQ})$ is \emph{generic} if, for every proper Zariski-closed subset $Z \subset S$ defined over $\overline{\QQ}$, we have $s_j \notin Z$ for all sufficiently large $j$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig2_inverse_branches_exchange.pdf}
+\caption{Independent-scale inverse branches and fiberwise algebraicity in the proof of Theorem~B. Top panel (a): averaging branch and last-coordinate masses over independent dyadic annuli around a repelling cycle $0 \in J(f_s)$ isolates a ball $B' \subset B$ with inverse branches $s_n(z)$ meeting $J(f_s)$ in every coordinate (\S\S4--5). Bottom panel (b): the limiting local graph in $\PP^1_x \times \PP^1_y$ obeys $\psi^* m_s = \alpha^{-1} m_s$, becomes algebraic by $\mathrm{PU}(2)^2$ divisor averaging (\S7), and contradicts a dense generic orbit by the product formula (\S8).}
+\label{fig:proof-mechanism}
+\end{figure}
+
+\begin{theoremB}[Marked-point exchange]
+Let $S$ be a smooth geometrically irreducible quasi-projective variety of dimension $r \ge 1$ over a number field. Let $f$ be a family of rational maps of degree $d \ge 2$ on $\PP^1$ over $S$ whose geometric generic map is nonexceptional, and let $c_1, \dots, c_{r-1}, a, b$ be marked points on $S$, all defined over the number field. Fix a complex embedding and let $T_c$ be the bifurcation current of a mark $c$ defined in~\S2. Assume that both top products
+\begin{equation}\label{eq:top-products}
+\mu_0 = T_1 \wedge \dots \wedge T_{r-1} \wedge T_a, \qquad
+\mu_1 = T_1 \wedge \dots \wedge T_{r-1} \wedge T_b
+\end{equation}
+are nonzero, where $T_i = T_{c_i}$. Suppose that there exists a generic sequence $(s_j)$ in $S(\overline{\QQ})$ along which
+\begin{equation}\label{eq:small-seq}
+\hhat_{f_{s_j}}(c_1(s_j)) + \dots + \hhat_{f_{s_j}}(c_{r-1}(s_j)) + \hhat_{f_{s_j}}(a(s_j)) + \hhat_{f_{s_j}}(b(s_j)) \longrightarrow 0.
+\end{equation}
+Then the pair $(a, b)$ has nondense joint forward orbit over the function field and lies on a preperiodic correspondence.
+\end{theoremB}
+
+In Theorem~B, we use the arithmetic small-height hypothesis~\eqref{eq:small-seq}; we do not claim that vanishing or proportionality of a mixed product alone gives a pairwise relation (compare Open Question~\ref{oq:complex-exchange}). When $r \ge 2$, the branch locus of the orbit-graph map is a hypersurface in $(\PP^1)^r$ rather than a finite set, but we control it in~\S\S3--5 by independent-scale averaging without comparing the dimension of a product of Julia sets with that of a critical value set. In our proof of Theorem~B, we use equidistribution at two separate stages. First, we apply Yuan--Zhang equidistribution to show that the normalized measures $\mu_0/\mu_0(S)$ and $\mu_1/\mu_1(S)$ coincide. Next, once we obtain local graphs from inverse branches, we use the product formula to rule out concentration of $(f_s^n(a(s)), f_s^n(b(s)))$ on any fixed family of forward-invariant curves unless the generic orbit enters it.
+
+Between those two steps, we must build a local graph that carries a positive part of the limiting current and whose domain meets the Julia set in every coordinate. In~\S\S3--5, we do this by averaging branch divisors over independent dyadic scales near a repelling cycle, so that a mass bound on a single divisor controls a product of annuli in every dimension $r$. We draw this independent-scale extraction and the fiberwise algebraicity step in Figure~\ref{fig:proof-mechanism}.
+
+To count inverse branches, we build on Briend--Duval and Dinh--Sibony~\cite[Proposition~1.51, Theorem~1.54, Lemma~1.55]{DS}. When we extract local graphs from limits of algebraic cycles, our method is close in spirit to woven and laminar currents and to the small-curve method of~\cite[\S\S2--3]{JX2}, yet here we obtain the graphs from inverse branches on balls of full dimension $r$. We use Levin's finiteness theorem in the form of~\cite[Corollary~2.4]{DFG}, and beside the Siu--Chow alternative we give an elementary intersection-averaging proof of algebraicity. In~\S8, we borrow the idea of using the product formula from the equidistribution and separation arguments of~\cite{JX}; for further work on local rigidity and equilibrium webs, we refer to~\cite{JXL} and~\cite{BJX}. Our proofs do not use~\cite{JX,JX2,JXL,BJX} or the curve case. Since~\S\S3--5 assume only that $\mu_0$ is nonzero, we reuse the same inverse-branch construction in~\S\S9--10 both to prove that our $r$-mark basis is independent and to prove sufficiency in Theorem~A.
+
+\smallskip
+\noindent\textbf{Notation.} Throughout, we write $h$ for the absolute logarithmic Weil height and $\hhat_g$ for the Call--Silverman canonical height. In~\S\S3--7 we write $\psi_n = f^n(b)$ and $\psi$ for the extra-coordinate graph maps; in~\S5 we write $\rho_j$ for the box parameter marginals; in~\S\S6--8 we write $\nu_n, \nu, \nu_s$ for the orbit-graph measures. We write $\mathcal{Q} = \mathcal{Q}' \times \mathcal{Q}_r$ for the chosen target box in~\S\S7 and~9, and we write $\mathcal{L}, \mathcal{M}, \mathcal{A}, \mathcal{B}$ for the geometric adelic line bundles in~\S9.
+
+\begin{remark}[Lean~4 companion]
+In the Lean~4 companion repository, we verify the eighteen supporting steps listed in the opening footnote, and we include the claim map and axiom list there. We leave Theorems~A and~B themselves outside the formalization, since current Mathlib lacks bifurcation currents, pluripotential theory, equilibrium measures, moduli spaces of rational maps, and Yuan--Zhang adelic line bundles.
+\end{remark}
+
+\section{Currents of marks}
+
+Throughout the proof, we are free to shrink the base to a smooth dense Zariski open subset of the parameter space. We normalize $dd^c = (i/\pi)\partial\bar{\partial}$ and let $\omega$ be the Fubini--Study form of mass one on $\PP^1$. On $S \times \PP^1$, we define $\mathcal{F}(s, z) = (s, f_s(z))$ and set
+\begin{equation}\label{eq:mark-current}
+G = \lim_{n \to \infty} d^{-n} (\mathcal{F}^n)^* \omega, \qquad T_c = (\id, c)^* G
+\end{equation}
+for any marked section $c : S \to \PP^1$, where we pull $\omega$ back from the second factor.
+
+We recall the local potential computation of Dujardin and Favre~\cite[Proposition-Definition~3.1]{DF}. Let $P_s$ be a homogeneous lift of $f_s$ of degree $d$ that varies holomorphically with nonzero resultant. On any compact parameter set, there is a uniform constant $M_0$ such that
+\begin{equation}\label{eq:hom-lift-est}
+\bigl|\log\|P_s(Z)\| - d\log\|Z\|\bigr| \le M_0 \qquad (Z \ne 0).
+\end{equation}
+When we telescope~\eqref{eq:hom-lift-est}, we find that $d^{-n}\log\|P_s^n(Z)\|$ converges locally uniformly in the Euclidean norm. When we apply $dd^c$ in local homogeneous representatives, we find that $G$ has continuous potentials, satisfies $\mathcal{F}^* G = dG$, and obeys
+\begin{equation}\label{eq:Tc-limit}
+d^{-n} (f^n(c))^* \omega \longrightarrow T_c
+\end{equation}
+with locally uniform convergence of local potentials on smaller charts. When $r \ge 2$, we have $T_c^2 = 0$, since each approximating form is pulled back from the curve $\PP^1$ and thus has zero square. If we apply a holomorphic family of M\"obius conjugations, then $T_c$ is unchanged on the base, since the change in $\omega$ has a smooth potential that is bounded on compact parameter sets before we divide by $d^n$.
+
+Throughout the paper, we use positivity, continuity of wedge products under locally uniform convergence of continuous plurisubharmonic potentials, and the fact that such currents put no mass on proper analytic subsets~\cite[Appendix~A, Proposition~A.30 and Corollary~A.32]{DS}. Hence a top product that is nonzero on the smooth locus is still nonzero on every dense open subset. When we restrict to an open set or pull back local potentials along a holomorphic map, the operation commutes with taking wedge products. For a weakly convergent sequence of positive closed currents of locally bounded mass, we deduce convergence of its wedge product with a continuous-potential current by induction from
+\[
+dd^c u \wedge R = dd^c(u R).
+\]
+
+On each fiber $\{s\} \times \PP^1$, the restriction $m_s = G|_{\{s\} \times \PP^1}$ is the equilibrium probability measure of $f_s$. It is atomless, its support is the Julia set $J(f_s)$, and it gives positive mass to every open set that meets $J(f_s)$. By~\cite[Theorems~1.22 and~1.57]{DS}, repelling periodic points are dense in $J(f_s)$, so $J(f_s)$ is perfect. When the moduli family is nonconstant and $c$ is a critical mark, by~\cite[Theorems~2.5 and~3.2]{DF} we have
+\begin{equation}\label{eq:active-crit}
+T_c = 0 \iff c \text{ is persistently preperiodic}.
+\end{equation}
+In Theorem~B, neither $a$ nor $b$ is generically preperiodic. Indeed, if $f^k(a) = f^l(a)$ for some $k > l$, then we have $d^k T_a = d^l T_a$ and hence $T_a = 0$, which contradicts $\mu_0 \ne 0$.
+
+\begin{lemma}[Repelling-cycle preparation]\label{lem:repelling-prep}
+In the setting of Theorem~B, after we replace $S$ by a smooth dense open subset of a finite \'etale cover over a finite extension of the ground number field and apply a fiberwise M\"obius conjugation, $0 \in \PP^1$ is a marked periodic point that is repelling on an open neighborhood meeting $\supp(\mu_0)$. Under this base change, $\mu_0$ and $\mu_1$ remain nonzero, any generic sequence of small algebraic parameters lifts, and the generic joint orbit of $(a, b)$ remains Zariski dense if it was dense on $S$.
+\end{lemma}
+
+\begin{proof}
+We choose a parameter $s \in \supp(\mu_0)$ and a finite repelling periodic point of $f_s$. Since the periodic-point equation has a simple root there, its local holomorphic branch lies in an irreducible algebraic component that is finite over a dense open subset of $S$. We take the component that contains this germ and enlarge the number field if needed. Once we remove the branch and singular loci, we obtain a finite \'etale cover with a marked periodic point that is repelling on an open neighborhood meeting $\supp(\mu_0)$. Near the original germ, the cover is a local isomorphism, and when we remove proper analytic subvarieties we lose no $\mu_0$-mass.
+
+We then conjugate the marked periodic point to $0$ in an affine chart. Nonzero top products pull back to nonzero top products, and any generic sequence of small parameters lifts to a generic sequence on the cover. In any fixed multidegree, linear dependence of the evaluation columns over a larger field is detected by minors over the ground field, so field extension does not change Zariski density of the joint orbit. In~\S\S3--7, we carry out the same preparation over $\CC$ without a small sequence.
+\end{proof}
+
+\section{Orbit graphs and their branch divisors}
+
+We write $Y = (\PP^1)^r$ and equip each factor with the Fubini--Study form of mass one. On a smooth irreducible quasi-projective $r$-fold $S$, we fix a projective embedding with closure $\overline{S}$ and induced K\"ahler form $\omega_S$. We set $N = d^n$. For each $n \ge 0$, we define
+\begin{equation}\label{eq:Fn-hn}
+F_n = (f^n(c_1), \dots, f^n(c_{r-1}), f^n(a)) : S \longrightarrow Y,
+\qquad
+\psi_n = f^n(b) : S \longrightarrow \PP^1,
+\end{equation}
+where we evaluate every coordinate using $f_s$ at $s \in S$. Throughout this section we assume that $\mu_0 = T_1 \wedge \dots \wedge T_{r-1} \wedge T_a \ne 0$, with empty products when $r = 1$. In~\S\S3--5, we also allow $a = b$ in~\eqref{eq:Fn-hn} when no extra mark is present. Here we do not assume that the marks are critical.
+
+\begin{proposition}[Vertical limit]\label{prop:vertical-limit}
+As $n \to \infty$, the normalized currents of integration on the graphs in $S \times Y$ converge weakly to
+\begin{equation}\label{eq:vertical-limit}
+N^{-r} [\graph(F_n)] \longrightarrow \int_S [\{s\} \times Y]\, d\mu_0(s).
+\end{equation}
+In particular, $F_n$ is dominant for every sufficiently large $n$.
+\end{proposition}
+
+\begin{proof}
+On any compact subset of $S$, the coordinates of $F_n$ pull back the factor area forms; once we divide by $N$, these pullbacks converge with locally uniformly convergent potentials to $T_1, \dots, T_{r-1}, T_a$. Their wedge product therefore converges to $\mu_0 \ne 0$, so $F_n$ is dominant for all large $n$. Let $\omega_Y$ be the sum of the factor area forms on $Y$. By the same convergence and expansion of powers, on every compact subset of $S \times Y$ we have
+\begin{equation}\label{eq:graph-masses}
+\begin{aligned}
+\bigl\langle [\graph(F_n)], \omega_Y^r \bigr\rangle &= O(N^r), \\
+\bigl\langle [\graph(F_n)], \omega_S^p \wedge \omega_Y^{r-p} \bigr\rangle &= O(N^{r-p}) = O(N^{r-1}) \qquad (1 \le p \le r).
+\end{aligned}
+\end{equation}
+
+From~\eqref{eq:graph-masses}, we deduce that every weak limit of $N^{-r}[\graph(F_n)]$ vanishes on test forms that contain at least one base differential. We check this first for diagonal test forms, and then for general forms by Cauchy--Schwarz on the graphs, since for any $r$-form with $p \ge 1$ base differentials we bound the local squared-norm integral by a constant times $\langle [\graph(F_n)], \omega_S^p \wedge \omega_Y^{r-p} \rangle$. Since the limit current is closed, its remaining coefficient is constant in the $Y$ directions as a distribution. When we test against the product of the $r$ factor area forms, we identify that coefficient with $\mu_0$, which proves~\eqref{eq:vertical-limit}.
+\end{proof}
+
+We write $q_n$ for the generic sheet count of $F_n$. Let $X_n$ be the normalization of $Y$ in the function-field extension induced by $F_n$. Then the projection $X_n \to Y$ is finite. Since $X_n$ is normal while $\overline{S}$ and $\PP^1$ are proper, the rational maps $X_n \dashrightarrow \overline{S}$ and $X_n \dashrightarrow \PP^1$ that recover $s$ and $\psi_n(s)$ are regular outside a closed subset of codimension at least two. We let $R_n$ be the pushforward to $Y$ of the ramification divisor of $X_n \to Y$, where we count a divisor of ramification index $e$ with multiplicity $e - 1$. We also define positive closed $(1, 1)$-currents $\Pi_n$ and $H_n$ on $Y$ by pushing forward $\omega_S$ and $\omega$ from the closed graph of the two extra maps over $X_n$.
+
+\begin{proposition}[Algebraic mass bounds]\label{prop:algebraic-bounds}
+Paired against the product polarization on $Y = (\PP^1)^r$, we have
+\begin{equation}\label{eq:mass-bounds}
+q_n = O(N^r), \qquad \|R_n\| + \|H_n\| = O(N^r), \qquad \|\Pi_n\| = O(N^{r-1}).
+\end{equation}
+\end{proposition}
+
+We prove Proposition~\ref{prop:algebraic-bounds} by an intersection-theory count on a generic coordinate ruling line of $Y$. By homogeneous substitution, we obtain the degree recurrence
+\begin{equation}\label{eq:deg-rec}
+D_{n+1} \le d D_n + C, \qquad D_n \le d^n(D_0 + C) = O(N).
+\end{equation}
+From refined B\'ezout, we bound $q_n$, $\|\Pi_n\|$, and $\|H_n\|$. To bound $\|R_n\|$, we project the smooth slice curve by an auxiliary pencil $[L_1 : L_2]$ of total degree $p = O(N^{r-1})$ and ramification $B_p = O(N^r)$. When we eliminate the genus by two applications of Riemann--Hurwitz, we obtain
+\begin{equation}\label{eq:double-rh}
+B_{\mathrm{orig}} = B_p - 2p + 2q_n = O(N^r).
+\end{equation}
+We give the full proof, together with all boundary-branch estimates on $\overline{S}$, in Appendix~\ref{app:bounds}.
+
+\section{Inverse branches at independent scales}
+
+By Lemma~\ref{lem:repelling-prep}, we work on a relatively compact parameter neighborhood where $0 \in \PP^1$ is a persistently repelling periodic point. We fix a compact subset $K$ of that neighborhood such that $\mu_0(K) > 0$.
+
+\begin{lemma}[Uniform dyadic scale crossing]\label{lem:scales}
+There exist constants $0 < r_- < r_+$ and an integer $k_0$ such that for every $k \ge k_0$ and every $s \in K$,
+\begin{equation}\label{eq:scale-cross}
+J(f_s) \cap 2^{-k} \{ r_- < |z| < r_+ \} \ne \varnothing.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Near each parameter in $K$, we choose a second repelling periodic point close to $0$ and follow its holomorphic continuation on a small open neighborhood. Since $K$ is compact, we cover $K$ by finitely many such neighborhoods. On each neighborhood, the inverse branch of the return map that fixes $0$ contracts on a common small disk around $0$, with consecutive modulus ratios inside $(0, 1)$. We write $\lambda(s)$ for the multiplier of this return map at $0$. We choose $\kappa_0 \in (0, \inf_{s \in K} |\lambda(s)|^{-1})$ and $0 < r_- < r_+$ such that
+\begin{equation}\label{eq:annulus-ratio}
+\frac{r_+}{r_-} > \frac{1}{\kappa_0}.
+\end{equation}
+The successive inverse-branch images of the local second repelling point remain in $J(f_s)$. Across the finite cover, their initial moduli have a common positive lower bound, and they converge to $0$ with contraction ratios at least $\kappa_0$. By~\eqref{eq:annulus-ratio}, these points meet every dyadic annulus $2^{-k}\{r_- < |z| < r_+\}$ once $k \ge k_0$.
+\end{proof}
+
+For a multi-index $k = (k_1, \dots, k_r)$ of integers $k_i \ge k_0$, we define the dilation $D_k : \CC^r \to \CC^r$ by $(D_k w)_i = 2^{-k_i} w_i$. We set $A = \{ r_- \le |w_i| \le r_+ \text{ for all } i \}$ and choose a slightly larger open product of annuli $A^+$ whose closure is compact in $(\CC^\times)^r$.
+
+Why does independent scaling help? When we sum a $(1, 1)$-current over $L$ dyadic annuli of bounded overlap in one coordinate, we obtain a bound that is independent of $L$. In the other $r - 1$ coordinates, we have $L^{r-1}$ dilation-invariant mass terms; once we divide by $L^r$, we save a factor of $L^{-1}$.
+
+\begin{lemma}[Independent-scale mass averaging]\label{lem:scale-average}
+There exists a constant $C_1 > 0$, independent of $L$ and $U$, such that for every positive closed $(1, 1)$-current $U$ on $Y$ and every block of $L$ consecutive integers $k_i \ge k_0$ in each coordinate,
+\begin{equation}\label{eq:scale-avg}
+L^{-r} \sum_k \|D_k^* U\|_{A^+} \le C_1 L^{-1} \|U\|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In the Euclidean trace of $D_k^* U$ on $A^+$, each term pairs $D_k^* U$ with the product of the $r - 1$ Euclidean area forms in the coordinates $j \ne i$. We sum over $k_i$ first. Since the dilated annuli $2^{-k_i} A^+_i$ have bounded overlap in $\CC^\times$ and $U$ is positive, we bound this inner sum by a fixed constant times the integral of $U$ wedged with the $r - 1$ dilated area forms in coordinates $j \ne i$ over $\PP^1_i \times \prod_{j \ne i} (2^{-k_j} A^+_j)$. Before dilation, we dominate each of those $r - 1$ area factors by a smooth nonnegative cutoff form of fixed bounded mass on $\PP^1$. Since a cutoff form on $\PP^1$ has the same total mass when we pull it back by a dilation, the resulting integral on $Y$ is at most $C_1 \|U\|$, independently of the remaining $r - 1$ indices. When we sum over the $L^{r-1}$ choices of those indices and divide by $L^r$, we obtain~\eqref{eq:scale-avg}.
+\end{proof}
+
+By Proposition~\ref{prop:algebraic-bounds} and Lemma~\ref{lem:scale-average}, when we pass to a subsequence of Ces\`aro averages $\frac{1}{M}\sum_{n=1}^M$, we make the averaged normalized mass of $D_k^*(R_n + H_n)$ on $A^+$ arbitrarily small for a \emph{fixed} multi-index $k$, while for each fixed $k$ we have $N^{-r}\|D_k^* \Pi_n\|_{A^+} = O_k(1/N)$. To prevent any circular dependence of constants on $L$ or $k$, we choose the objects in~\S\S4--6 in strict order:
+\[
+\begin{aligned}
+\text{fixed } w\text{-ball cover and constants } C_B &\;\longrightarrow\; \text{large } L \;\longrightarrow\; \text{common Ces\`aro subsequence} \\
+&\;\longrightarrow\; \text{fixed multi-index } k \;\longrightarrow\; \text{positive-mass box } j.
+\end{aligned}
+\]
+Along this common Ces\`aro subsequence, the finitely many averaged masses, the currents $S_n$ of~\S6, and the retained-branch measures of~\S5 all converge.
+
+\begin{proposition}[From small mass to holomorphic inverse balls]\label{prop:small-mass-balls}
+Let $B \Subset A^+$ be a fixed ball of radius $R$ in the $w$-coordinates. There exist constants $\theta \in (0, 1)$ and $C_B > 0$, independent of $n$ and $k$, such that on the concentric ball $B'$ of radius $\theta R$, we retain all but at most
+\begin{equation}\label{eq:discard-bound}
+C_B \bigl( \|D_k^*(R_n + H_n)\|_B + N^{1/2} \|D_k^* \Pi_n\|_B \bigr)
+\end{equation}
+of the $q_n$ sheets of the pullback cover $D_k^* X_n$ as holomorphic graphs to $\overline{S} \times \PP^1$. On $B'$, the parameter diameters of the retained graphs tend uniformly to zero as $n \to \infty$, and the last-coordinate maps form a normal family.
+\end{proposition}
+
+To prove Proposition~\ref{prop:small-mass-balls}, we average ramification and spherical areas over random affine disks through a generic center $w_*$. We discard branched or large-area disks by~\cite[Lemma~1.55, p.~196]{DS}. We then pass from good rays to a full ball $B'$ by a sphere-Jensen estimate for homogeneous Taylor polynomials (in the spirit of~\cite[Theorem~1.54]{DS}). We give the full proof in Appendix~\ref{app:balls}.
+
+\section{Selection with Julia support}
+
+We cover $A$ by finitely many small open product boxes $W_j \Subset V_j$ such that each $\overline{V_j}$ lies inside one of the concentric balls $B'_j$ from Proposition~\ref{prop:small-mass-balls}. As we arranged in~\S4, we fix the boxes $W_j, V_j$, the ambient balls $B_j$, and the constants $C_{B_j}$ in the $w$-chart before we choose $L$ or $k$. We write $(w', w_r)$ for the coordinates of a box. We fix an open neighborhood $U$ of $K$ whose closure is compact in the smooth parameter neighborhood of~\S4.
+
+On each ball $B'_j$, we retain only those good sheets from Proposition~\ref{prop:small-mass-balls} whose parameter value at a fixed interior center of $B'_j$ lies in $U$. Once $n$ is large enough, by the uniform diameter bound the entire image of $V_j$ lies in a single compact subset of $S$. On $V_j$, every retained graph $(s(w), \psi(w))$ obeys
+\begin{equation}\label{eq:sheet-id}
+F_n(s(w)) = D_k w, \qquad \psi_n(s(w)) = \psi(w).
+\end{equation}
+Hence each retained parameter map $s : V_j \to S$ is an open embedding. Distinct retained sheets on $B'_j$ also have disjoint parameter images: if two sheets agreed at some parameter $s_1 = s_2$, then by~\eqref{eq:sheet-id} they have the same $w$, so local invertibility and uniqueness of the inverse germ force them to coincide.
+
+We assign mass $N^{-r}$ to each retained pair $(s(\cdot), \psi(\cdot))$ on $V_j$. Simultaneously for every $j$ in the finite cover, we pass to weak limits of Ces\`aro averages on the compact closure of the family of holomorphic maps for uniform convergence on compact sets. Since parameter diameters tend uniformly to zero, each limit measure $\sigma_j$ is supported on pairs $(s, \psi)$ in which $s$ is a constant parameter.
+
+\begin{proposition}[Positive limiting mass with Julia support]\label{prop:julia-selection}
+Let $\rho_j$ be the parameter marginal of $\sigma_j$ on an open neighborhood of $K$ compactly contained in $U$. Then $\rho_j \le \mu_0$ on that neighborhood, and for every continuous cutoff $0 \le \chi \le 1$ supported there, we have
+\begin{equation}\label{eq:missing-mass}
+0 \le \int \chi \, d(\mu_0 - \rho_j) \le C_{B_j} \limsup_{M \to \infty} \frac{1}{M} \sum_{n=1}^{M} \frac{\|D_k^*(R_n + H_n)\|_{B_j}}{d^{nr}},
+\end{equation}
+where we take the upper limit along the chosen Ces\`aro subsequence. For a suitable choice of $L$ and $k$, there is a box index $j$ such that the subset
+\[
+E_j = \{ s \in K : D_k W_j \cap J(f_s)^r \ne \varnothing \}
+\]
+satisfies $\rho_j(E_j) > 0$.
+\end{proposition}
+
+\begin{proof}
+We test the full graph currents $N^{-r}[\graph(F_n)]$ against $\chi(s)$ times a smooth nonnegative volume form of total integral one supported in $V_j$. By Proposition~\ref{prop:vertical-limit}, the full graph integrals converge to $\int \chi \, d\mu_0$. Each retained sheet starts from a distinct generic inverse germ. For a generic point $w \in V_j$, all good sheets yield distinct parameter values even when a sheet meets the boundary elsewhere, since analytic continuation stays inside the closed graph and the exceptional loci where we fail to identify with $S$ are proper analytic subsets on each graph. Since a generic target has $q_n$ preimages, each discarded sheet lowers the test integral by at most $N^{-r}$. By the uniform diameter bound, good sheets centered outside $U$ contribute zero for all large $n$. From~\eqref{eq:discard-bound} and the fact that finitely many initial indices do not change the Ces\`aro limit, we obtain~\eqref{eq:missing-mass}, since
+\begin{equation}\label{eq:param-err-zero}
+\frac{N^{1/2} \|D_k^* \Pi_n\|_{B_j}}{N^r} = O_k(N^{-1/2}) \longrightarrow 0.
+\end{equation}
+By regularity of Radon measures, we conclude that $\rho_j \le \mu_0$.
+
+By Lemma~\ref{lem:scale-average}, we choose $L$ large enough and then fix $k$ so that the sum over all boxes $j$ of the right-hand side of~\eqref{eq:missing-mass} is strictly less than $\mu_0(K)$. By Lemma~\ref{lem:scales}, the sets $E_j$ cover $K$. Each $E_j$ is relatively open in $K$, since repelling periodic points continue holomorphically and are dense in $J(f_s)$~\cite[Theorems~1.22 and~1.57]{DS}. When we sum over the finite cover, we obtain
+\begin{equation}\label{eq:box-sum}
+\sum_j \rho_j(E_j) \ge \mu_0(K) - \sum_j (\mu_0 - \rho_j)(K) > 0.
+\end{equation}
+From~\eqref{eq:box-sum}, we find a box index $j$ such that $\rho_j(E_j) > 0$.
+\end{proof}
+
+When we restrict $\sigma_j$ to parameters in $E_j$, we obtain a nonzero positive measure of limiting pairs $(s, \psi)$ such that $m_s^{\otimes r}(D_k W_j) > 0$ at every $s \in E_j$. In this selection, we test sheets only against smooth volume forms; hence we avoid comparing equilibrium measure with Lebesgue measure.
+
+\section{A current for the exchanged pair}
+
+We set $T_* = T_1 \wedge \dots \wedge T_{r-1}$, with $T_* = 1$ when $r = 1$. Throughout~\S\S6--7, we assume that the two top products are proportional:
+\begin{equation}\label{eq:prop-measures}
+\mu_0 = T_* \wedge T_a = \alpha \, T_* \wedge T_b, \qquad \alpha > 0.
+\end{equation}
+We write $G_x$ and $G_y$ for the two pullbacks of $G$ to $S \times \PP^1 \times \PP^1$. Let $\omega_x$ and $\omega_y$ be the normalized Fubini--Study forms on the two sphere factors.
+
+Geometrically, when we push forward $N^{-1} T_*$ by the $n$-th orbit map of $(a, b)$, we weight each fiberwise orbit curve by the common bifurcation current of $c_1, \dots, c_{r-1}$. In the Ces\`aro limit, this current dominates the local graphs we built in~\S5 (Lemma~\ref{lem:pullback-dom}). For each $n \ge 0$, we set
+\begin{equation}\label{eq:Sn-nun}
+J_n(s) = (s, f_s^n(a(s)), f_s^n(b(s))), \qquad
+S_n = N^{-1} (J_n)_* T_*, \qquad
+\nu_n = (J_n)_* \mu_0.
+\end{equation}
+Then each $S_n$ is a positive closed current of bidimension $(1, 1)$ on $S \times \PP^1 \times \PP^1$. When we restrict to the graph of $J_n$ and apply $\mathcal{F}^* G = d G$, we obtain
+\begin{equation}\label{eq:Sn-wedge}
+S_n \wedge G_x = \alpha \, S_n \wedge G_y = \nu_n.
+\end{equation}
+On every compact subset of $S$, by convergence in continuous potentials and the same pullback identity for the smooth area forms, we see that the mass of $S_n$ against $\omega_x + \omega_y$ is uniformly bounded, while its mass against $\omega_S$ tends to zero.
+
+We pass to a subsequence of Ces\`aro averages along which $S_n$ converges weakly to a limit current $S_\infty$. Along this same subsequence, we run the independent-scale selection of~\S\S4--5. By continuity of intersection with continuous-potential currents, for the Ces\`aro limit $\nu$ of $\nu_n$ we have
+\begin{equation}\label{eq:nu-limit}
+\nu = S_\infty \wedge G_x = \alpha \, S_\infty \wedge G_y,
+\end{equation}
+and the projection of $\nu$ to $S$ is $\mu_0$. Since the diagonal map $\Phi(s, x, y) = (s, f_s(x), f_s(y))$ pushes $\nu_n$ forward to $\nu_{n+1}$, by telescoping we obtain $\Phi_* \nu = \nu$. Since the fiber $\PP^1 \times \PP^1$ is compact, no mass escapes over compact subsets of $S$.
+
+\begin{proposition}[Vertical disintegration]\label{prop:disintegration}
+The current $S_\infty$ is vertical and has a disintegration
+\begin{equation}\label{eq:disint}
+S_\infty = \int_S (\iota_s)_* C_s \, d\mu_0(s),
+\end{equation}
+where $\iota_s : \PP^1 \times \PP^1 \hookrightarrow S \times \PP^1 \times \PP^1$ is the fiber inclusion and, for $\mu_0$-almost every $s$, $C_s$ is a positive closed current of bidimension $(1, 1)$ on $\PP^1 \times \PP^1$ such that
+\begin{equation}\label{eq:Cs-masses}
+\langle C_s, \omega_x \rangle = 1, \qquad \langle C_s, \omega_y \rangle = \alpha^{-1}.
+\end{equation}
+For $\mu_0$-almost every $s$, the measure
+\begin{equation}\label{eq:nus-fiber}
+\nu_s = C_s \wedge \pi_x^* m_s = \alpha \, C_s \wedge \pi_y^* m_s
+\end{equation}
+is also an $(f_s \times f_s)$-invariant probability measure on $\PP^1 \times \PP^1$ whose two marginals both equal $m_s$.
+\end{proposition}
+
+\begin{proof}
+Since $S_\infty$ is positive and the mass of $S_n$ against $\omega_S$ tends to zero, $S_\infty$ is vertical. By convergence of the two smooth pullbacks, the trace measure $S_\infty \wedge (\omega_x + \omega_y)$ projects to $(1 + \alpha^{-1}) \mu_0$ on $S$. We disintegrate this trace measure over $\mu_0$ and represent the vertical coefficients of $S_\infty$ in local coordinates as bounded densities with respect to the trace. When we test against compactly supported scalar functions on $S$ times a countable dense family of smooth fiber test forms, we find that $C_s$ is positive and closed for $\mu_0$-almost every $s$.
+
+Since $G_x$ and $G_y$ have continuous local potentials $u$, the local identity $dd^c(u S_\infty)$ commutes with disintegration over $\mu_0$; hence we obtain~\eqref{eq:nus-fiber}. If we integrate out the second coordinate of $C_s$, we obtain a closed current of bidegree $(0, 0)$ on $\PP^1$, which is a constant equal to $\langle C_s, \omega_x \rangle = 1$. If we integrate out the first coordinate in the same way, we obtain $\langle C_s, \omega_y \rangle = \alpha^{-1}$. Those two identities prove~\eqref{eq:Cs-masses} and show that both marginals of $\nu_s$ are $m_s$. Last, when we test the global $\Phi$-invariance of $\nu$ against products of base functions with a countable dense set of continuous functions on $\PP^1 \times \PP^1$, we conclude that $\nu_s$ is $(f_s \times f_s)$-invariant for $\mu_0$-almost every $s$.
+\end{proof}
+
+\section{From a local symmetry to an algebraic curve}
+
+We fix the positive-mass box from Proposition~\ref{prop:julia-selection} and return to the original target coordinates $z = D_k w$ on this box. We write the box as $\mathcal{Q} = \mathcal{Q}' \times \mathcal{Q}_r$, containing the smaller box $W = W' \times W_r = D_k W_j$. We also compose the inverse maps and last maps with $D_k^{-1}$. We write $\sigma$ for the restricted nonzero measure of limiting pairs $(s, \psi)$, where $s \in E_j \subset K$ is a constant parameter and $\psi : \mathcal{Q} \to \PP^1$ is holomorphic.
+
+\begin{lemma}[Pullback identity and current domination]\label{lem:pullback-dom}
+Every pair $(s, \psi)$ in $\supp(\sigma)$ satisfies
+\begin{equation}\label{eq:pullback-ms}
+m_s^{\otimes r}|_{\mathcal{Q}} = \alpha \Bigl( \bigwedge_{i < r} \pi_i^* m_s \Bigr) \wedge \psi^* m_s.
+\end{equation}
+For any continuous cutoffs $0 \le \chi' \le 1$ on $\mathcal{Q}'$ and $0 \le \chi_r \le 1$ on $\mathcal{Q}_r$ of compact support, set $\iota_{\psi, u}(v) = (v, \psi(u, v))$ for $u \in \mathcal{Q}'$ (with $\chi' = 1$ and the empty product taken to be a point when $r = 1$). Then
+\begin{equation}\label{eq:Sinf-dom}
+S_\infty \ge \int (\iota_s)_* \biggl[ \int_{\mathcal{Q}'} \chi'(u) (\iota_{\psi, u})_* \bigl(\chi_r [\mathcal{Q}_r]\bigr) \, dm_s^{\otimes (r-1)}(u) \biggr] d\sigma(s, \psi).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+On the parameter image of each retained inverse branch $s_n : \mathcal{Q} \to S$, we pull back~\eqref{eq:prop-measures} and cancel the factor $N^{-r}$ so that
+\[
+\bigwedge_{i=1}^{r} (s_n(z), z_i)^* G = \alpha \Bigl( \bigwedge_{i < r} (s_n(z), z_i)^* G \Bigr) \wedge (s_n(z), \psi_n(s_n(z)))^* G.
+\]
+As $n \to \infty$, by locally uniform convergence of the continuous potentials we obtain~\eqref{eq:pullback-ms}, since any finite initial segment has zero Ces\`aro weight.
+
+To prove~\eqref{eq:Sinf-dom}, we work with the full measure of retained branches before restriction. On a single retained branch, we pull back $N^{-1} T_*$ from~\eqref{eq:Sn-nun}. Since each of the $r - 1$ factors in $T_*$ brings a factor $N^{-1}$ together with the pullback of $G$ by $(s_n, z_i)$, we get the counting weight $N^{-r}$ overall. We insert the cutoffs $\chi', \chi_r$. Since distinct retained branches have disjoint parameter images, for any smooth $(1, 1)$-test form $\eta$ on $S \times \PP^1 \times \PP^1$, we find that one branch divided by $N^{-r}$ contributes
+\begin{equation}\label{eq:branch-test}
+\int_{\mathcal{Q}} \chi'(z') \chi_r(v) \, (s_n, v, \psi_n \circ s_n)^* \eta \wedge \bigwedge_{i < r} (s_n, z_i)^* G, \qquad v = z_r.
+\end{equation}
+On the compact family of holomorphic branches, the pullback of $\eta$ converges in every derivative on the support of the cutoffs, while the wedge product of continuous-potential currents converges weakly. At a constant limit parameter $s$, by Fubini or smooth approximation in the first $r - 1$ variables, we identify~\eqref{eq:branch-test} with the inner integral in~\eqref{eq:Sinf-dom}. When we pass to the Ces\`aro limit and drop the remaining nonnegative terms, we deduce~\eqref{eq:Sinf-dom}.
+\end{proof}
+
+\begin{proposition}[Fiberwise preperiodic curve]\label{prop:fiber-curve}
+Assume that $\mu_0$-almost every parameter $s$ is nonexceptional. Then on a Borel set of parameters $s \in K$ of positive $\mu_0$-measure, there is an irreducible preperiodic algebraic curve $Z_s \subset \PP^1 \times \PP^1$ that dominates both factors and satisfies $\nu_s(Z_s) > 0$.
+\end{proposition}
+
+\begin{proof}
+Since the parameter marginal of $\sigma$ on $K$ is at most $\mu_0$, we disintegrate~\eqref{eq:Sinf-dom} over $\mu_0$ against a countable dense family of positive tests. Thus $C_s$ dominates the inner integral of~\eqref{eq:Sinf-dom} weighted by the conditional measure of graphs over $\mu_0$. We choose cutoffs $\chi', \chi_r$ equal to $1$ on neighborhoods of $\overline{W'}$ and $\overline{W_r}$. On a positive-$\mu_0$ set of nonexceptional parameters $s \in E_j$, the conditional graph measure is nonzero and $m_s^{\otimes (r-1)}(W') > 0$.
+
+Fix such a parameter $s$. For almost every graph $\psi$ and $m_s^{\otimes (r-1)}$-almost every $u \in W'$, we slice~\eqref{eq:pullback-ms} by Fubini (either via the global potential $m_s = \omega + dd^c \varphi_s$ with $\varphi_s \in C(\PP^1)$, or directly in an affine chart since $\psi(\mathcal{Q})$ has small spherical diameter by~\S4) and obtain
+\begin{equation}\label{eq:local-sym}
+\psi(u, \cdot)^* m_s = \alpha^{-1} m_s \qquad \text{on } \mathcal{Q}_r.
+\end{equation}
+Since the right-hand side has positive mass on $W_r$, the map $v \mapsto \psi(u, v)$ is nonconstant. By openness and atomlessness of $m_s$, we also have
+\[
+\psi(u, \cdot)^{-1}(J(f_s)) = J(f_s) \cap \mathcal{Q}_r.
+\]
+
+Since $f_s$ is nonexceptional, by~\cite[Corollary~2.4, p.~5]{DFG} there are only finitely many holomorphic maps on $\mathcal{Q}_r$ that satisfy~\eqref{eq:local-sym}. Hence $\psi(u, v)$ is independent of $u$. Indeed, if we fix any $v \in \mathcal{Q}_r$, then the holomorphic map $u \mapsto \psi(u, v)$ takes values in a finite set for $m_s^{\otimes (r-1)}$-almost all $u \in W'$. By atomlessness and successive one-variable slicing (or~\cite[Corollary~A.32]{DS}), every proper analytic subset has zero $m_s^{\otimes (r-1)}$-measure, so one fiber of $u \mapsto \psi(u, v)$ is all of $\mathcal{Q}'$. When we apply this on a countable dense set of $v \in \mathcal{Q}_r$ and extend by continuity, we find $\psi(u, v) = g(v)$ on $\mathcal{Q}$. (When $r = 1$, there is nothing to check.)
+
+At almost every nonexceptional parameter $s$ with positive conditional graph mass, only finitely many maps $g$ occur, so at least one $g$ has positive conditional mass. Since $\int_{\mathcal{Q}'} \chi'\, dm_s^{\otimes (r-1)} > 0$ and $W_r$ meets $J(f_s)$, from~\eqref{eq:Sinf-dom} we obtain
+\begin{equation}\label{eq:graph-dom}
+C_s \ge \beta [\Gamma_g], \qquad \nu_s(\Gamma_g) \ge \beta m_s(W_r) > 0
+\end{equation}
+for some $\beta > 0$, where $\Gamma_g = \{(v, g(v)) : v \in W_r\}$. Indeed, $C_s - \beta [\Gamma_g]$ is positive closed on the interior, so when we wedge with $\pi_x^* m_s$ we preserve positivity. Notice that we invoke finiteness only after we condition on $s$; thus we need no measurable enumeration of symmetries.
+
+We next prove by intersection averaging that $\Gamma_g$ lies on an algebraic curve in $\PP^1 \times \PP^1$. Write $C = C_s$, and suppose for contradiction that no algebraic curve contains $\Gamma_g$. For any integer $l \ge 1$, the space of bihomogeneous forms of bidegree $(l, l)$ on $\PP^1 \times \PP^1$ has dimension $(l + 1)^2$. We choose a nonzero form $F$ that vanishes at $(l + 1)^2 - 1$ distinct points of $\Gamma_g$ and set $D = \{F = 0\}$. Since $\Gamma_g \not\subset D$, every one of those $(l + 1)^2 - 1$ intersections is isolated. When we apply Rouch\'e's theorem on small disjoint circles in local trivializations along $\Gamma_g$, we find that all $(l + 1)^2 - 1$ intersections persist inside pairwise disjoint relatively compact neighborhoods in $W_r$ for every sufficiently small translate of $D$ under $\mathrm{PU}(2) \times \mathrm{PU}(2)$.
+
+We average the currents of integration on these translates against a smooth probability density supported near the identity in $\mathrm{PU}(2) \times \mathrm{PU}(2)$, chosen small enough that no translated divisor contains $\Gamma_g$. Since the group action is transitive, the averaged current $\Theta$ is a smooth positive closed $(1, 1)$-form in the cohomology class $l(\omega_x + \omega_y)$. We test on $\Gamma_g$ with a cutoff equal to $1$ near the persistent intersections, integrate $\log\|F \circ \gamma\|$ in a local trivialization, and apply Poincar\'e--Lelong. That step commutes with restriction and averaging since the action at each point is a submersion onto $\PP^1 \times \PP^1$ and the absolute logarithms have uniformly bounded local integrals. We thus have $\langle [\Gamma_g], \Theta \rangle \ge (l + 1)^2 - 1$. By~\eqref{eq:Cs-masses} and~\eqref{eq:graph-dom}, we obtain
+\begin{equation}\label{eq:alg-contradiction}
+\beta \bigl((l + 1)^2 - 1\bigr) \le \langle C, \Theta \rangle = l \langle C, \omega_x + \omega_y \rangle = l (1 + \alpha^{-1}).
+\end{equation}
+For large $l$,~\eqref{eq:alg-contradiction} fails, a contradiction. (One may also apply~\cite[Theorem~A.14, p.~273]{DS} and Chow's theorem to the positive Lelong level set containing $\Gamma_g$.) By the identity principle, $\Gamma_g$ lies on an irreducible algebraic curve $Z_s \subset \PP^1 \times \PP^1$, and $Z_s$ dominates both factors since $g$ is nonconstant.
+
+Last, we show that $Z_s$ is preperiodic under $f_s \times f_s$. Since $\nu_s$ is $(f_s \times f_s)$-invariant, every forward image satisfies
+\begin{equation}\label{eq:curve-mass-persist}
+\nu_s\bigl((f_s \times f_s)^k(Z_s)\bigr) \ge \nu_s(Z_s) > 0.
+\end{equation}
+Any two distinct irreducible curves meet in a finite set, which has $\nu_s$-measure zero since both marginals of $\nu_s$ equal the atomless measure $m_s$. Since $\nu_s$ is a probability measure,~\eqref{eq:curve-mass-persist} forces $Z_s$ to have only finitely many forward images, so $Z_s$ is preperiodic.
+\end{proof}
+
+\section{Arithmetic exclusion of the charged curves}
+
+We now prove Theorem~B. Let $S$ and the marked family be defined over a number field $L_0$, and let $(s_j)$ be a generic sequence in $S(\overline{\QQ})$ that satisfies~\eqref{eq:small-seq}.
+
+Once we shrink $S$ to a smooth affine open subset, we choose a homogeneous lift $(P_s, Q_s)$ of $f_s$ of degree $d$ whose resultant $\Res(P_s, Q_s)$ is invertible on $S$. With that lift we polarize $\mathcal{O}(1)$ on $\PP^1_S$ and $\mathcal{O}(1, \dots, 1)$ on each fiber product $(\PP^1)^r_S$. By Yuan and Zhang~\cite[Theorem~6.1.1 and Lemma~6.2.1]{YZ}, when we restrict the canonical adelic line bundles along the sections $(c_1, \dots, c_{r-1}, a)$ and $(c_1, \dots, c_{r-1}, b)$, we obtain adelic bundles whose heights are the sums of the individual canonical heights and whose curvature currents at our complex embedding are $T_1 + \dots + T_{r-1} + T_a$ and $T_1 + \dots + T_{r-1} + T_b$. Since $T_c^2 = 0$ for every mark $c$, when we expand the $r$-th powers we find
+\begin{equation}\label{eq:top-power-sum}
+(T_1 + \dots + T_{r-1} + T_a)^r = r! \, \mu_0, \qquad
+(T_1 + \dots + T_{r-1} + T_b)^r = r! \, \mu_1.
+\end{equation}
+Since $\mu_0$ and $\mu_1$ are nonzero, by~\cite[Lemma~5.4.4]{YZ} we know that both sections are nondegenerate in the sense of~\cite[\S6.2.2]{YZ}.
+
+When we apply~\cite[Theorems~6.2.2 and~6.2.3]{YZ} to the first section, we find that the projective heights $h(s_j)$ remain bounded along $(s_j)$ and that the uniform probability measures on the Galois orbits of $s_j$ converge weakly to $\mu_0 / \mu_0(S)$. Indeed, on a dense open subset of $S$ we have a height inequality that bounds $h(s)$ by a constant times $1$ plus the sum of the canonical heights of the $r$ marks, and any generic sequence eventually enters that open. For equidistribution, we identify the graph of the section with $S$ via projection. When we apply the same theorem to the second section, we obtain
+\begin{equation}\label{eq:eq-prop}
+\frac{\mu_0}{\mu_0(S)} = \frac{\mu_1}{\mu_1(S)},
+\end{equation}
+so~\eqref{eq:prop-measures} holds with $\alpha = \mu_0(S) / \mu_1(S)$.
+
+All of those properties still hold once we pass to the finite base change and M\"obius conjugation of Lemma~\ref{lem:repelling-prep}. Any lift of $(s_j)$ to our chosen \'etale component is still generic since the image of a proper closed subset lies in a proper closed subset, while fiberwise conjugation preserves canonical heights and normalized pullback currents. Hence we can apply~\S\S3--7.
+
+At $\mu_0$-almost every complex parameter $s$, evaluation embeds $\overline{\QQ}(S)$ into $\CC$, since there are only countably many proper algebraic subvarieties over $\overline{\QQ}$ and each has $\mu_0$-measure zero. Let us write $\overline{\QQ}(s) \subset \CC$ for the image of $\overline{\QQ}(S)$ under evaluation at $s$. Since the geometric generic map is nonexceptional, its specialization $f_s$ is also nonexceptional at every such embedding. Indeed, once we fix the degrees and presentation, conjugacy to a power or Chebyshev map, or a Latt\`es presentation by an elliptic curve with a finite quotient map and an affine endomorphism, is a finite system of algebraic equations that descends to an algebraically closed subfield by specialization. By Proposition~\ref{prop:fiber-curve}, we find a positive-$\mu_0$ set of parameters $s$ on which $\nu_s$ gives positive mass to an irreducible preperiodic curve $Z_s \subset \PP^1 \times \PP^1$ that dominates both factors.
+
+\begin{lemma}[Countable algebraic families of invariant divisors]\label{lem:countable-divisors}
+At any embedding parameter $s$, every preperiodic irreducible curve $Z_s \subset \PP^1 \times \PP^1$ that dominates both factors is defined over $\overline{\overline{\QQ}(s)}$. Hence there is a countable collection of algebraic families of forward-invariant divisors on $S \times \PP^1 \times \PP^1$, all defined over $\overline{\QQ}$, such that $\nu$ gives positive mass to at least one member of the collection.
+\end{lemma}
+
+\begin{proof}
+Suppose first that $Z_s$ is periodic, so that $(f_s \times f_s)^k(Z_s) = Z_s$. Since the fibers of $Z_s \to \PP^1$ are finite, above each of the infinitely many preperiodic points of $f_s$ in the first coordinate we have only preperiodic second coordinates on $Z_s$. Every such pair is algebraic over $\overline{\QQ}(s)$, and these pairs are Zariski dense in $Z_s$. By linear algebra on the polynomial coefficients, we descend the defining equations of $Z_s$ to $\overline{\overline{\QQ}(s)}$. When we pull back and take irreducible components, we extend that descent to every preperiodic curve $Z_s$.
+
+We now take the finite union of all Galois conjugates and forward images of $Z_s$. We thus form a forward-invariant divisor defined over $\overline{\QQ}(s)$, and hence over $\overline{\QQ}(S)$ via the embedding at $s$. Since there are only countably many such divisors over $\overline{\QQ}(S)$, we spread them out over dense opens of $S$ to obtain a countable collection of algebraic families of forward-invariant divisors. By countable subadditivity and Proposition~\ref{prop:fiber-curve}, $\nu$ assigns positive mass to at least one divisor in this collection.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~B]
+Suppose for contradiction that $(a, b)$ has a Zariski-dense joint forward orbit in $\PP^1 \times \PP^1$ over the function field. We fix one algebraic family of forward-invariant divisors from Lemma~\ref{lem:countable-divisors}. When we clear denominators and homogenize in the projective base coordinates and the two sphere coordinates, we obtain a nonzero multihomogeneous polynomial $P(s, x, y)$ of multidegree $(e_0, e_1, e_2)$ over a finite extension $L_1$ of $L_0$. For each $n \ge 0$, the composition $P \circ J_n$ is generically nonzero on $S$, since otherwise a tail of the joint forward orbit lies in $\{P = 0\}$. Hence, for each fixed $n$, we have $P(J_n(s_j)) \ne 0$ at $s_j$ and at every $L_1$-conjugate of $s_j$ once $j$ is large enough.
+
+At the fixed complex place of $L_1$, we set
+\begin{equation}\label{eq:ell-potential}
+\ell(s, x, y) = -\log \frac{|P(s, x, y)|}{C_0 \|s\|^{e_0} \|x\|^{e_1} \|y\|^{e_2}} \ge 0,
+\end{equation}
+where we use sup norms on homogeneous representatives, choose $C_0$ large enough for nonnegativity, and set $\ell = +\infty$ on $\{P = 0\}$. By Lemma~\ref{lem:height-estimates} in Appendix~\ref{app:heights}, we know from the product formula that the average of $\ell$ over the $L_1$-conjugates of any algebraic point $(s, x, y)$ off $\{P = 0\}$ is at most $C_2(1 + h(s) + h(x) + h(y))$. From the Sylvester-adjugate height estimate in the same lemma, we also have a constant $C'$, independent of $s, x, n$, such that
+\begin{equation}\label{eq:unif-height}
+h(f_s^n(a(s))) \le d^n \hhat_{f_s}(a(s)) + C'(1 + h(s)),
+\end{equation}
+and the exact same bound holds for $b$.
+
+Since $h(s_j)$ remains bounded while $\hhat_{f_{s_j}}(a(s_j))$ and $\hhat_{f_{s_j}}(b(s_j))$ both tend to $0$ as $j \to \infty$, for every fixed $n$ we bound the limsup as $j \to \infty$ of the Galois-orbit average of $\ell$ at $J_n(s_j)$ by a constant $C''$ that is \emph{independent of $n$}. By Yuan--Zhang equidistribution of the Galois orbits of $s_j$ to $\mu_0 / \mu_0(S)$ and lower semicontinuity of $\ell \ge 0$, we obtain
+\begin{equation}\label{eq:ell-unif-int}
+\int \ell \, d\nu_n \le C'' \mu_0(S) \qquad (n \ge 0).
+\end{equation}
+When we pass to Ces\`aro averages and apply lower semicontinuity once more, we conclude that
+\begin{equation}\label{eq:ell-cesaro}
+\int \ell \, d\nu \le C'' \mu_0(S) < \infty, \qquad \nu(\{P = 0\}) = 0.
+\end{equation}
+
+We need no measurable choice of a curve as a function of $s$. For each divisor in the countable collection of Lemma~\ref{lem:countable-divisors}, its incidence set is Borel and its conditional $\nu_s$-measure is a measurable function of $s$. By~\eqref{eq:ell-cesaro}, every divisor in the collection has zero $\nu$-measure. Hence we have a full-$\mu_0$-measure set of parameters on which every one of those conditional measures vanishes, which contradicts Lemma~\ref{lem:countable-divisors}.
+
+Thus we conclude that the generic joint forward orbit of $(a, b)$ is not Zariski dense in $\PP^1 \times \PP^1$. Let us take its Zariski closure, which is forward invariant and has only finitely many irreducible components. By Noetherianity, the closures of the forward tails stabilize, and on that stable closure we have a surjective finite self-map $(f, f)$ that permutes the irreducible components. The orbit visits no zero-dimensional component, since otherwise both marks are preperiodic; nor does it visit a periodic vertical or horizontal curve, since then one mark is preperiodic, contrary to~\S2. Hence we find an iterate $(f^k(a), f^k(b))$ on a periodic curve that dominates both factors. When we take an irreducible component of the inverse image of that curve through $(a, b)$, we obtain a preperiodic correspondence, since inverse images of divisors under a finite map are pure of codimension one. We have thus proved Theorem~B.
+\end{proof}
+
+\section{Choosing the critical points}
+
+We now reduce Theorem~A to a normalized parameter space of dimension $r$. We construct a basis of $r$ independent critical points into which we exchange any extra wandering critical point.
+
+When $r = 0$, every map in the family is conjugate to a single fixed rational map, so at most $0$ critical points are independent if and only if every critical point is generically preperiodic. For a fixed algebraic map $g$ and an algebraic point $x$, we have
+\begin{equation}\label{eq:zero-ht-prep}
+\hhat_g(x) = 0 \iff x \text{ is preperiodic},
+\end{equation}
+since naive heights are bounded in a fixed number field and Northcott finiteness applies; hence both the PCF and small-height claims follow at once. In a flexible Latt\`es family, every critical point is also generically preperiodic. Indeed, flexible Latt\`es maps are quotients of affine torus endomorphisms that preserve the finite branch locus, so their critical values lie among the images of points with nontrivial stabilizer, and countably many proper algebraic subsets never cover a complex variety.
+
+From now on we assume that $r > 0$ and that the image of $V$ in $\Md$ does not lie in the flexible Latt\`es locus. By Lemma~\ref{lem:descent} in Appendix~\ref{app:heights}, we pass to a finite cover, conjugate three distinct periodic points of fixed periods to $0, 1, \infty$, and choose a smooth dense open subset $S$ of dimension $r$ in the closure of the image inside the space of normalized critically marked maps so that the projection to the smooth image in $\Md$ is \'etale (as in~\cite[\S\S2.1--2.3]{DMY}). Then the geometric generic map over $S$ is nonexceptional, and we transfer Zariski density of PCF and small-height parameters in both directions between $V$ and $S$. By Lemma~\ref{lem:descent}(3), we also transfer dynamical relations and properness of orbit closures, while $S$ descends to $\overline{\QQ}$ whenever $V$ is defined over $\overline{\QQ}$ or PCF parameters are Zariski dense in $V$.
+
+\begin{proposition}[Basis of $r$ independent critical points]\label{prop:basis}
+On $S$, there exist $r$ distinct critical marks $c_1, \dots, c_r$ whose top bifurcation product $T_{c_1} \wedge \dots \wedge T_{c_r}$ is nonzero. These $r$ marks have Zariski-dense joint forward orbit over $\CC(S)$ and are dynamically independent on $V$.
+\end{proposition}
+
+\begin{proof}
+On $S$, the sum $T_{\mathrm{bif}} = \sum_c T_c$ over all critical marks is the pullback of the bifurcation current on $\Md$~\cite[\S2.3]{DMY}. Since the image of $V$ in $\Md$ is not contained in the flexible Latt\`es locus, by~\cite[Lemma~6.8, p.~30]{GOV} we know that the top power $T_{\mathrm{bif}}^r$ is nonzero on the image in $\Md$. Since the top bifurcation measure assigns no mass to proper subvarieties, it pulls back to a nonzero measure on the \'etale open $S$. Since $T_c^2 = 0$ for every mark $c$, when we expand the $r$-th power we find
+\begin{equation}\label{eq:bif-top-expand}
+T_{\mathrm{bif}}^r = r! \sum_{\{c_1, \dots, c_r\}} T_{c_1} \wedge \dots \wedge T_{c_r} \ne 0.
+\end{equation}
+From~\eqref{eq:bif-top-expand}, we choose $r$ distinct critical marks $c_1, \dots, c_r$ such that $T_{c_1} \wedge \dots \wedge T_{c_r} \ne 0$.
+
+To verify that $(c_1, \dots, c_r)$ has Zariski-dense joint orbit over $\CC(S)$, we apply~\S\S3--5 with both $a$ and $b$ in~\eqref{eq:Fn-hn} set equal to $c_r$. Suppose that a nonzero polynomial $P_0(s, z_1, \dots, z_r)$ vanishes on $F_n(s) = (f_s^n(c_1(s)), \dots, f_s^n(c_r(s)))$ for every $n \ge 0$. We shrink $S$ to a dense open subset where $P_0(s, \cdot)$ specializes to a nonzero polynomial at every parameter $s$. By Proposition~\ref{prop:julia-selection}, we obtain inverse branches $s_n(z)$ on a fixed open target box $\mathcal{Q} \subset (\PP^1)^r$ that converge to a constant parameter $s_0$ in that open. When we substitute $s = s_n(z)$ into $P_0(s, F_n(s)) = 0$, we have
+\[
+P_0(s_n(z), z) = 0 \qquad (z \in \mathcal{Q}).
+\]
+As $n \to \infty$, we obtain $P_0(s_0, z) = 0$ everywhere on $\mathcal{Q}$, a contradiction. Hence $(c_1, \dots, c_r)$ has Zariski-dense joint orbit over $\CC(S)$, and by Lemma~\ref{lem:descent}(3) these marks are dynamically independent on $V$.
+\end{proof}
+
+\begin{proposition}[Exchange into the basis]\label{prop:exchange-basis}
+Assume that $S$ and all marked sections are defined over a number field. Let $c_1, \dots, c_r$ be a basis with $T_{c_1} \wedge \dots \wedge T_{c_r} \ne 0$, and let $b$ be any extra mark with $T_b \ne 0$ (for example, any extra wandering critical mark). Then there is an index $i \in \{1, \dots, r\}$ such that
+\begin{equation}\label{eq:basis-swap}
+T_{c_1} \wedge \dots \wedge \widehat{T_{c_i}} \wedge \dots \wedge T_{c_r} \wedge T_b \ne 0.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+When $r = 1$, the hypothesis $T_b \ne 0$ is already~\eqref{eq:basis-swap}, so we assume $r \ge 2$. Let $\mathcal{L}$ be the sum of the geometric canonical adelic line bundles of $c_1, \dots, c_r$, let $\mathcal{M}$ be that of $b$, and let $\mathcal{A}$ be the restriction of the hyperplane bundle from a projective embedding of $S$ equipped with its Fubini--Study metric. Here we use the underlying geometric adelic classes of~\cite{YZ} over the number field as ground field, without archimedean metrics on the geometric intersection numbers. Since $\mathcal{A}$ is an integrable adelic line bundle and $T_b \ne 0$ has positive trace against $\omega_S$ on a smooth open, by~\cite[Lemma~5.4.4]{YZ} we have
+\begin{equation}\label{eq:LM-pos}
+\mathcal{L}^r > 0, \qquad \mathcal{M} \cdot \mathcal{A}^{r-1} > 0.
+\end{equation}
+By~\cite[Theorem~6.1.1]{YZ} on an affine open, both $\mathcal{L}$ and $\mathcal{M}$ are nef limits of nef classes on projective models.
+
+We perturb $\mathcal{M}$ by $\epsilon \mathcal{A}$ so that we can play off the linear bound $O(\epsilon)$ when $\mathcal{L}^{r-1} \cdot \mathcal{M} = 0$ against the slower power $\epsilon^{(r-1)/r}$ forced by volume concavity. For any rational $\epsilon > 0$, we set $\mathcal{B} = \mathcal{M} + \epsilon \mathcal{A}$. By~\eqref{eq:LM-pos} and~\cite[Theorem~5.2.2(1)]{YZ}, both $\mathcal{L}$ and $\mathcal{B}$ are nef and big. We claim that by volume concavity we have
+\begin{equation}\label{eq:kt-concavity}
+\mathcal{L}^{r-1} \cdot \mathcal{B} \ge (\mathcal{L}^r)^{(r-1)/r} (\mathcal{B}^r)^{1/r} \ge (\mathcal{L}^r)^{(r-1)/r} \bigl(r \mathcal{M} \cdot \mathcal{A}^{r-1}\bigr)^{1/r} \epsilon^{(r-1)/r}.
+\end{equation}
+To prove this, we take a common positive integer multiple of $\mathcal{L}$ and $\mathcal{B}$ so that both classes are effective by~\cite[Theorem~5.2.1]{YZ}. For rational $t > 0$, we clear the denominator of $t$, apply the effective-class concavity inequality~\cite[Theorem~5.2.6]{YZ} to $\mathcal{L} + t \mathcal{B}$, turn volumes into top intersection numbers by~\cite[Theorem~5.2.2(1)]{YZ}, and divide out the integer scaling by multilinearity. When we take the right derivative of $((\mathcal{L} + t \mathcal{B})^r)^{1/r}$ at $t = 0$ through rational $t > 0$, we obtain the first inequality in~\eqref{eq:kt-concavity}. Since all mixed intersections of nef classes are nonnegative, we also have $\mathcal{B}^r \ge r \mathcal{M} \cdot (\epsilon \mathcal{A})^{r-1}$, which gives the second inequality.
+
+If $\mathcal{L}^{r-1} \cdot \mathcal{M} = 0$, then the left-hand side of~\eqref{eq:kt-concavity} is $\epsilon (\mathcal{L}^{r-1} \cdot \mathcal{A}) = O(\epsilon)$, yet the right-hand side is a positive multiple of $\epsilon^{(r-1)/r}$. For small rational $\epsilon > 0$, that fails; hence we have $\mathcal{L}^{r-1} \cdot \mathcal{M} > 0$. When we expand $(T_{c_1} + \dots + T_{c_r})^{r-1} \wedge T_b$ by~\cite[Lemma~5.4.4]{YZ} and drop repeated square-zero factors, we find an index $i$ that satisfies~\eqref{eq:basis-swap}.
+\end{proof}
+
+\section{Proof of Theorem~A}
+
+We now prove both directions of Theorem~A on the normalized $r$-fold $S$ of~\S9 when $r > 0$ and the image of $V$ in $\Md$ lies outside the flexible Latt\`es locus.
+
+\begin{proof}[Proof of necessity and pairwise structure]
+Suppose that PCF parameters are Zariski dense in $V$, or else that $V$ is defined over $\overline{\QQ}$ and algebraic parameters obeying~\eqref{eq:small-crit-height} are Zariski dense for every $\epsilon > 0$. By Lemma~\ref{lem:descent}, in both cases $S$ descends to a number field $L_0$, which we enlarge so that every critical section is defined over $L_0$, and the geometric generic map is nonexceptional. We enumerate all proper Zariski-closed subsets of $S$ defined over $\overline{\QQ}$. At step $j$, we choose a normalized PCF parameter (or an algebraic parameter whose total critical canonical height is less than $1/j$) outside the first $j$ proper closed subsets. Since $\hhat_{f_s} \ge 0$, we obtain a generic sequence $(s_j)$ in $S(\overline{\QQ})$ along which every critical mark has canonical height tending to zero.
+
+We take the basis $c_1, \dots, c_r$ from Proposition~\ref{prop:basis}. Let $b$ be any other wandering critical point. Then we have $T_b \ne 0$ by~\eqref{eq:active-crit}. By Proposition~\ref{prop:exchange-basis}, we can swap some basis mark $c_i$ for $b$ while keeping the top product nonzero. When we apply Theorem~B with the remaining $r - 1$ basis marks as the common marks, we conclude that $(c_i, b)$ lies on a preperiodic correspondence.
+
+Among wandering marks, the relation of lying on a preperiodic correspondence is reflexive, symmetric (by swapping the two coordinates), and transitive. Let us check transitivity. When we have preperiodic correspondences for $(x, y)$ and $(y, z)$, we replace each by a finite forward-invariant union of correspondences and form their fiber product over the middle sphere $\PP^1_y$. Every finite morphism from a reduced curve with all components dominant onto the smooth curve $\PP^1_y$ is flat, since its coordinate ring is torsion-free over each local discrete valuation ring. Hence every irreducible component of the fiber product is a curve that maps onto $\PP^1_y$. When we project properly to $\PP^1_x \times \PP^1_z$, we obtain finite fibers and a forward-invariant union of correspondences through $(x, z)$. We then take Galois conjugates and multiply the distinct irreducible factors to obtain a single forward-invariant equation.
+
+Thus we partition all wandering critical points into at most $r$ equivalence classes, represented by $c_1, \dots, c_r$. Take any $r + 1$ critical points. Either one of them is generically preperiodic, or two lie in the same class and satisfy a forward-invariant correspondence equation. In both cases, the $(r + 1)$-tuple is dynamically dependent. Hence at most $r$ critical points are dynamically independent, and every extra wandering critical point pairs with one of $c_1, \dots, c_r$ on a preperiodic correspondence, which descends to $V$ by Lemma~\ref{lem:descent}(3).
+\end{proof}
+
+\begin{proof}[Proof of sufficiency and whole-fiber avoidance]
+We work over $\CC$, assume that at most $r$ critical points are dynamically independent, and fix an arbitrary nonempty Zariski open subset $U_0 \subset S$. We choose the basis $c_1, \dots, c_r$ of Proposition~\ref{prop:basis} and set $F_n = (f^n(c_1), \dots, f^n(c_r))$. Since every extra critical point $b$ is dynamically dependent on $(c_1, \dots, c_r)$, Lemma~\ref{lem:descent}(3) gives a nonzero multihomogeneous polynomial $P_b(s, z, t)$ on $S \times Y \times \PP^1$ such that
+\begin{equation}\label{eq:Pb-dep}
+P_b\bigl(s, F_n(s), f_s^n(b(s))\bigr) = 0 \qquad (n \ge 0).
+\end{equation}
+We clear denominators and shrink $U_0$ once so that~\eqref{eq:Pb-dep} holds as an identity of sections and every $P_b(s, \cdot, \cdot)$ specializes to a nonzero polynomial at every $s \in U_0$. We do not need $P_b$ to have pairwise form here.
+
+Each polynomial $P_b(s, z, t)$ has positive degree in $t$. Otherwise $P_b(s, F_n(s)) = 0$ for all $n \ge 0$, which contradicts the Zariski density of the joint orbit of $(c_1, \dots, c_r)$ in Proposition~\ref{prop:basis}. For each $s \in U_0$, we define $E_s \subset Y$ to be the union, over all extra critical marks $b$, of the common zero sets of all coefficients of $P_b(s, z, t)$ regarded as a polynomial in the homogeneous variable $t$. Then $E_s$ is a proper Zariski-closed subset of $Y$ for every $s \in U_0$, and whenever $z \in Y \setminus E_s$, the fiber
+\[
+\{ t \in \PP^1 : P_b(s, z, t) = 0 \}
+\]
+is finite for every extra mark $b$.
+
+We apply~\S\S3--5 on $U_0$ with both marks in~\eqref{eq:Fn-hn} taken equal to $c_r$, without involving the extra marks. The finite \'etale cover and M\"obius conjugation of Lemma~\ref{lem:repelling-prep} pull back and transform $P_b$ and $E_s$ covariantly while preserving PCF parameters. In the undilated $z$-coordinates (before we apply $D_k$ in~\S4), Proposition~\ref{prop:julia-selection} gives a fixed product of open disks $\Delta_1 \times \dots \times \Delta_r \subset Y$, a sequence of indices $n \to \infty$, and inverse branches $s_n : \Delta_1 \times \dots \times \Delta_r \to U_0$ with $F_n(s_n(z)) = z$ that converge locally uniformly to a constant parameter $s_0 \in U_0$ for which every disk $\Delta_i$ meets $J(f_{s_0})$.
+
+We next choose repelling periodic points $p_i \in \Delta_i$ of $f_{s_0}$ so that the full product of their forward orbits misses $E_{s_0}$:
+\begin{equation}\label{eq:whole-fiber-avoid}
+\mathcal{O}_{f_{s_0}}(p_1) \times \dots \times \mathcal{O}_{f_{s_0}}(p_r) \subset Y \setminus E_{s_0}.
+\end{equation}
+Avoiding this whole-fiber locus $E_{s_0}$ makes precise the pointwise remark after~\cite[Conjecture~1.10]{BD}, where a dependence polynomial can vanish identically in $t$ along a specialized orbit tuple. We construct $p_1, \dots, p_r$ by induction on $r$. When we inspect the coefficients of defining equations of $E_{s_0}$, we find that only finitely many first coordinates $z_1 \in \PP^1$ have their whole fiber $\{z_1\} \times (\PP^1)^{r-1}$ contained in $E_{s_0}$. Only finitely many periodic cycles of $f_{s_0}$ meet that finite set. Since $\Delta_1$ meets $J(f_{s_0})$, it contains infinitely many repelling periodic points~\cite[Theorems~1.22 and~1.57]{DS}, so we choose $p_1 \in \Delta_1$ whose entire forward cycle $\mathcal{O}_{f_{s_0}}(p_1)$ avoids that finite set. The union of the slices of $E_{s_0}$ over $z_1 \in \mathcal{O}_{f_{s_0}}(p_1)$ is then a proper closed subset of $(\PP^1)^{r-1}$. By induction on $\Delta_2, \dots, \Delta_r$, we obtain~\eqref{eq:whole-fiber-avoid}.
+
+Since each $p_i$ is a simple root of its periodic-point equation, $p = (p_1, \dots, p_r)$ has a holomorphic continuation $p(s)$ on a neighborhood of $s_0$. When we shrink that neighborhood, the entire finite product of continued orbits avoids $E_s$ for every $s$ close to $s_0$. On a small closed polydisk inside $\Delta_1 \times \dots \times \Delta_r$ centered at $p$, the maps $z \mapsto p(s_n(z))$ converge uniformly to the constant map $p$. By Cauchy's estimate on a slightly smaller polydisk, we find that their derivatives tend uniformly to zero. Once $n$ is large enough, $z \mapsto p(s_n(z))$ is a contraction of this closed polydisk into itself and thus admits a unique fixed point $z_n$.
+
+At the parameter $s = s_n(z_n) \in U_0$, we have
+\begin{equation}\label{eq:landing}
+F_n(s) = z_n = p(s),
+\end{equation}
+so every basis critical point $c_1, \dots, c_r$ enters its continued periodic cycle after $n$ steps. For every $k \ge n$, the tuple $F_k(s)$ lies in the finite orbit product of $p(s)$ and therefore avoids $E_s$. By~\eqref{eq:Pb-dep}, for every extra critical mark $b$ and every $k \ge n$, we see that $f_s^k(b(s))$ remains inside the finite union of finite fibers $\{t : P_b(s, z, t) = 0\}$ over the finitely many tuples $z$ in that orbit product. Every extra critical orbit is thus finite, so $s \in U_0$ is PCF. Since $U_0$ was arbitrary, PCF parameters are Zariski dense in $S$ and hence in $V$.
+
+Last, suppose that $V$ is defined over $\overline{\QQ}$. Each fixed system of preperiod and period equalities cuts out an algebraic subset over $\overline{\QQ}$. Whenever such a locus meets a nonempty open subset defined over $\overline{\QQ}$, it contains a $\overline{\QQ}$-point there. Hence Zariski density of complex PCF parameters implies Zariski density of algebraic PCF parameters, which satisfy~\eqref{eq:small-crit-height} with height zero. In the other direction, by linear algebra any set of $\overline{\QQ}$-points that is Zariski dense over $\overline{\QQ}$ is still Zariski dense over $\CC$. We have thus proved Theorem~A.
+\end{proof}
+
+\section{Discussion}
+
+By Theorem~A, we classify PCF-special subvarieties of $\Md$ in every moduli dimension $r \ge 0$; this result confirms~\cite[Conjecture~1.10]{BD} and extends the curve case~\cite{JX} to all higher dimensions. When the PCF parameters are dense and the family is not contained in the flexible Latt\`es locus, Theorem~A (through Theorem~B) also shows that every wandering critical point pairs with one of $r$ independent critical points on a preperiodic correspondence. We end with three open problems that go beyond what we prove here.
+
+\begin{openquestion}[Purely complex proportionality without small heights]\label{oq:complex-exchange}
+In the setting of Theorem~B over $\CC$, suppose that two nonzero top bifurcation products $T_1 \wedge \dots \wedge T_{r-1} \wedge T_a$ and $T_1 \wedge \dots \wedge T_{r-1} \wedge T_b$ are proportional on $S$. Does $(a, b)$ still lie on a preperiodic algebraic correspondence when we drop the assumption of a generic sequence of small algebraic parameters?
+\end{openquestion}
+
+Our analytic construction in~\S\S3--7 works over $\CC$ whenever $\mu_0 = \alpha \mu_1$, and by Proposition~\ref{prop:fiber-curve} we obtain a preperiodic curve on a positive-$\mu_0$ set of fibers. Only in~\S8 do we use number-field equidistribution and the product formula to pass from those fiberwise curves to a global correspondence. A positive answer to Open Question~\ref{oq:complex-exchange} answers~\cite[Question~1.9]{DMY} for algebraic families with nonexceptional generic map, while~\cite[Question~1.10]{DMY} asks what dynamical relations follow from the vanishing of a mixed bifurcation product alone.
+
+\begin{openquestion}[Higher-dimensional endomorphisms of $\PP^N$]\label{oq:PN}
+For algebraic families of degree-$d$ endomorphisms of $\PP^N$ with $N \ge 2$ (compare~\cite[\S5]{Hutz14}), what is the right classification of subvarieties that contain a Zariski-dense set of postcritically finite maps?
+\end{openquestion}
+
+When $N \ge 2$, the critical locus is a hypersurface instead of a finite set of marked points. Since our inverse-branch extraction in~\S\S3--5 uses finite markings together with one-variable local-symmetry finiteness~\cite{DFG}, we need higher-dimensional analogues of both tools on $\PP^N$.
+
+\begin{openquestion}[Effective correspondence degrees]\label{oq:effective}
+Fix integers $d \ge 2$, $r \ge 1$, and $D \ge 1$, together with a very ample polarization on $\Md$. For every PCF-special irreducible subvariety $V \subset \Md$ of dimension $r$ and degree at most $D$ not contained in the flexible Latt\`es locus, can we compute an explicit bound $M = M(d, r, D)$ on the bidegrees and preperiods of the pairwise preperiodic correspondences in Theorem~A?
+\end{openquestion}
+
+By~\cite[Theorem~1.2]{DMY}, there are only finitely many positive-dimensional PCF-special subvarieties of bounded degree in $\Md$, so some finite bound $M(d, r, D)$ exists, yet our proof gives no effective bound since we use Ces\`aro weak limits and countable subadditivity in Lemma~\ref{lem:countable-divisors}.
+
+\appendix
+
+\section{Degree and ramification bounds}\label{app:bounds}
+
+\begin{proof}[Proof of Proposition~\ref{prop:algebraic-bounds}]
+We fix an affine dense open subset of $S$ inside $\CC^m$. When we substitute homogeneously in $f_s$, we write every coordinate of $F_n$ and $\psi_n$ by polynomials of degree $D_n$ that obey~\eqref{eq:deg-rec}, so $D_n = O(N)$, and by B\'ezout's theorem we have $q_n = O(N^r)$.
+
+To compute the masses in~\eqref{eq:mass-bounds}, we slice $Y$ by fixing $r - 1$ coordinates generically. Inside $Y$, we delete a closed subset of codimension at least two that contains the images of the singular locus of $X_n$, the indeterminacy loci of the maps to $\overline{S}$ and $\PP^1$, all intersections and singularities of the branch divisors, and every point where the local ramification normal form fails. If we choose a generic line in any coordinate ruling, then it avoids this codimension-two locus and meets every branch divisor transversally at smooth points. Thus the inverse curve in $X_n$ is smooth, possibly disconnected, and avoids all exceptional loci.
+
+At a generic point of a ramification divisor of index $e$, we take a local $e$-th root of a unit to obtain local coordinates $(u_1^e, u_2, \dots, u_r)$, since the map between divisors is generically \'etale. On this slice we thus find that the ramification degree equals the intersection number of $R_n$ with the line, and we apply the same check to generic affine disks in any affine target chart.
+
+From the $r - 1$ fiber equations and refined B\'ezout (which bounds the sum of degrees of all irreducible components, including excess ones), we deduce that the parameter images of the slice curves in $\overline{S}$ have total degree $O(N^{r-1})$. Each component meets the open set where the finite model and the affine model agree, since the complement maps finitely into a proper subset of $Y$ and meets a general line in only finitely many points. With one extra equation, we bound the degree of $\psi_n$ on these curves by $O(N^r)$. Since degrees against general ruling lines compute the cohomology pairings against the product polarization, we have
+\begin{equation}\label{eq:PiH-bounds}
+\|\Pi_n\| = O(N^{r-1}), \qquad \|H_n\| = O(N^r).
+\end{equation}
+
+To bound $\|R_n\|$, we choose a fixed affine open of $S$ in $\CC^m$ where $m - r$ fixed defining equations have independent differentials and cut out $S$ locally. We exclude one fixed polynomial that vanishes on every extraneous component of that complete intersection while remaining nonzero at the generic point of $S$, together with one generically nonzero denominator for each coordinate of $F_n$. With the hyperplane at infinity, these exclusions lie on a hypersurface of degree $O(N)$. Since each auxiliary equation is nonzero at the generic point of $S$, a general slice has no component in the excluded locus. Any branch that maps into this open satisfies the $r - 1$ fiber equations, which have full rank on a general slice since they cut out ordinary fibers of the dominant projection of $F_n$ onto $r - 1$ coordinates, smooth over a dense open in characteristic zero. On every component, $X_n$ and the smooth affine fiber are birational, so by normalization we recover every branch of the image.
+
+We project the projective closure of the slice curve to $\PP^1$ by a general pencil $[L_1 : L_2]$. We write $p = O(N^{r-1})$ for the total degree of this projection on the normalization, and let $B_p$ be its total ramification. Inside the smooth affine open, we count ramification with multiplicity by the Jacobian determinant of the $m - 1$ defining and fiber differentials together with the pencil numerator $L_2 dL_1 - L_1 dL_2$. In a local smooth curve coordinate, that determinant is a unit times the derivative when we take the nonvanishing coordinate of the pencil as denominator (and symmetrically where $L_2 = 0$, since $L_1 \ne 0$ there). Since row degrees add, we see that this determinant has degree at most
+\[
+(r - 1) O(N) + O(1) = O(N)
+\]
+for fixed $r$, and it is generically nonzero on every component. At an omitted boundary branch, the local degree of a general projection is the least vanishing order of centered ambient coordinates, which is at most the vanishing order of the excluding hypersurface. A fixed hypersurface that cuts out the excluded boundary of the original affine model meets the slice in $O(N^{r-1})$ points counted with multiplicity, while by B\'ezout the moving exclusions of degree $O(N)$ contribute $O(N^r)$. Hence we obtain $B_p = O(N^r)$.
+
+Let $B_{\mathrm{orig}}$ be the total ramification of $X_n \to Y$ on the slice. On each connected component $C_\gamma$ of genus $g_\gamma$, the two Riemann--Hurwitz formulas give
+\[
+2 g_\gamma - 2 = -2 q_\gamma + B_{\mathrm{orig},\gamma}, \qquad
+2 g_\gamma - 2 = -2 p_\gamma + B_{p,\gamma}.
+\]
+When we eliminate $2 g_\gamma - 2$ and sum over all components, we obtain~\eqref{eq:double-rh}. When $r = 1$, we run the same check on a fixed source curve. From~\eqref{eq:PiH-bounds} and~\eqref{eq:double-rh}, we conclude~\eqref{eq:mass-bounds}.
+\end{proof}
+
+\section{From good disks to full balls}\label{app:balls}
+
+\begin{proof}[Proof of Proposition~\ref{prop:small-mass-balls}]
+We continue only the projective coordinates of distinct inverse germs of $D_k^* X_n$. It suffices that their values remain in the closed image of the graph inside $Y \times \overline{S} \times \PP^1$, since the smaller balls we construct below map parameters back into the smooth open $S$, where the inverse identity holds.
+
+Inside a small fixed fraction of $B$, we choose a generic center $w_*$ uniformly and a random complex line direction with unitary-invariant distribution. We let $\Delta$ be the complex disk of radius $R/2$ centered at $w_*$ in that direction. For almost every choice, $\Delta$ avoids the excluded codimension-two loci, is transverse to the branch divisors, and has no branch values on its boundary. On $\Delta$, we count the ramification with multiplicity, and we also integrate the parameter and last-coordinate area forms over the whole cover.
+
+To bound these expectations, we fix a generic direction and integrate first over translations orthogonal to it. When we integrate the divisor intersection count against the pullback of Euclidean volume from the orthogonal projection, we bound it by a constant times the trace of $D_k^* R_n$. By Fubini in submersion coordinates away from the critical locus, when we perform the same integration on the graph against each area form, we obtain the parameter and last-coordinate area expectations. Since integrating over translations along the line adds only a bounded factor, for the expectations over $w_*$ and directions we have
+\begin{equation}\label{eq:disk-exp}
+\mathbf{E}[\mathrm{ram}_\Delta] \lesssim \|D_k^* R_n\|_B, \qquad
+\mathbf{E}[\mathrm{area}_S(\Delta)] \lesssim \|D_k^* \Pi_n\|_B, \qquad
+\mathbf{E}[\mathrm{area}_{\PP^1}(\Delta)] \lesssim \|D_k^* H_n\|_B.
+\end{equation}
+(When $r = 1$, we bound the disk counts directly by the full masses.) Every constant depends only on the fixed $w$-chart after scaling.
+
+For a branched cover of the disk with boundary, by the Euler characteristic formula each connected component of the inverse disk of degree $e \ge 2$ adds at least $e - 1$ to the ramification count; hence we discard at most $2(e - 1)$ sheets per branched component. We also discard every unbranched sheet whose last-coordinate area on $\Delta$ is at least $1/4$ or whose parameter area on $\Delta$ is at least $N^{-1/2}$. By~\eqref{eq:disk-exp}, we bound the expected number of discarded sheets by a constant times~\eqref{eq:discard-bound}. We choose a center $w_*$ whose expectation over directions is at most twice this overall expectation. When we integrate the bad-direction indicators of the individual germs over directions, we find that all but at most a constant times~\eqref{eq:discard-bound} sheets admit good unbranched extensions along at least half of all unit directions.
+
+By~\cite[Lemma~1.55, p.~196]{DS}, for any holomorphic disk of spherical area $\tau < 1/2$ (counted with multiplicity) and any $\varepsilon > 0$, there is a concentric radius ratio $\rho > 0$ on which the spherical diameter is at most $\varepsilon \sqrt{\tau}$. Once $N$ is large, both cutoffs $1/4$ and $N^{-1/2}$ lie below $1/2$. We choose $\varepsilon$ small enough that, on the concentric disk of radius $\rho R$, unitary maps place both coordinates into affine charts centered at their values at $w_*$. In those charts, the last-coordinate map is uniformly bounded by a constant $M_1$, while the parameter map has size $M_2 = O(N^{-1/4})$.
+
+We next pass from good rays to a full ball, in the spirit of~\cite[Theorem~1.54]{DS}. Along every good unit direction, by the one-variable Cauchy estimate we bound the homogeneous degree-$m$ Taylor polynomial $Q_m$ of any chart component by $M (\rho R)^{-m}$, where $M \in \{M_1, M_2\}$. We claim that
+\begin{equation}\label{eq:sphere-jensen}
+\sup_{|v| = 1} |Q_m(v)| \le C_r^m M (\rho R)^{-m}
+\end{equation}
+for a dimensional constant $C_r$. To verify this, we normalize a nonzero homogeneous polynomial $Q_m$ by its supremum on the unit sphere and rotate a maximizing unit vector to the first coordinate axis. On every circle that rotates the remaining $r - 1$ coordinates together, by the submean inequality the average of $\log|Q_m|$ is at least $m \log|v_1|$. When we integrate over the unit sphere, we find that the sphere average of $-\log|Q_m|$ is at most $c_r m$, since $\log|v_1|$ is integrable on the unit sphere. Hence we bound the average of $-\log|Q_m|$ over any subset of sphere measure at least $1/2$ by $2 c_r m$, which yields~\eqref{eq:sphere-jensen} with $C_r = e^{2 c_r}$.
+
+By~\eqref{eq:sphere-jensen}, the Taylor series of every retained sheet converges on the ball of radius $\rho R / (2 C_r)$ around $w_*$, with the same size bounds up to fixed constants. We fix the allowable fraction for $w_*$ small enough that one concentric ball $B'$ of radius $\theta R$ lies in all such balls. Since the chart changes lie in compact unitary groups and the continued maps stay on the closed algebraic graph by analytic continuation, we obtain~\eqref{eq:discard-bound}, uniform vanishing of parameter diameters, and normality of the last-coordinate maps.
+\end{proof}
+
+\section{Height comparison and field-of-definition descent}\label{app:heights}
+
+We record the height bounds of~\S8 and the normalization and descent facts of~\S\S9--10.
+
+\begin{lemma}[Product-formula and uniform height estimates]\label{lem:height-estimates}
+In the setting of~\S8, let $\ell(s, x, y)$ be defined by~\eqref{eq:ell-potential}.
+\begin{enumerate}
+\item For every algebraic point $(s, x, y)$ off $\{P = 0\}$, the average of $\ell$ over the $L_1$-conjugates of $(s, x, y)$ is at most $C_2 (1 + h(s) + h(x) + h(y))$, where $C_2$ depends only on $P$ and $L_1$.
+\item There is a constant $C'$, independent of $s \in S(\overline{\QQ})$, $x \in \PP^1(\overline{\QQ})$, and $n \ge 0$, such that
+\[
+h(f_s^n(x)) \le d^n \hhat_{f_s}(x) + C'(1 + h(s)).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), at each place $v$ of $L_1$ we define the normalized nonnegative local function $\ell_v$ using the $v$-adic coefficient bound of $P$ (which is $1$ at almost all places). We sum the averages of $\ell_v$ over the $L_1$-conjugates of $(s, x, y)$ with the product-formula weights $n_v$. By the product formula, we cancel $\sum_v n_v \log|P(s, x, y)|_v = 0$ and leave the three degree-weighted Weil heights plus a constant. Since every $\ell_v$ is nonnegative and the chosen archimedean place has positive weight, we obtain~(1).
+
+For~(2), the coefficients of the homogeneous lift $(P_s, Q_s)$ have projective height $O(1 + h(s))$. From the adjugate of the Sylvester matrix of $(P_s, Q_s)$, we obtain homogeneous polynomials $A_s, B_s$ of degree $d - 1$ in $(X, Y)$, whose coefficients have height $O(1 + h(s))$, such that
+\[
+A_s(X, Y) P_s(X, Y) + B_s(X, Y) Q_s(X, Y) = \Res(P_s, Q_s) X^{2d-1},
+\]
+together with the matching identity for $Y^{2d-1}$. When we sum the local bounds over all places, by the product formula we cancel the resultant via $\sum_v n_v \log|\Res(P_s, Q_s)|_v = 0$, while by direct polynomial evaluation we obtain the upper bound. Hence we have
+\[
+\bigl|h(f_s(x)) - d h(x)\bigr| \le C_3 (1 + h(s))
+\]
+uniformly in $s$ and $x$. When we telescope $d^{-k} h(f_s^k(x))$ for $k \ge n$, we obtain~(2) with $C' = C_3/(d{-}1)$.
+\end{proof}
+
+\begin{lemma}[Normalization and descent]\label{lem:descent}
+Let $V$ be an irreducible complex algebraic family of critically marked rational maps of degree $d \ge 2$ with moduli dimension $r > 0$ whose image in $\Md$ does not lie in the flexible Latt\`es locus.
+\begin{enumerate}
+\item After we pass to a finite cover of $V$, mark three distinct periodic points of fixed periods, and conjugate them to $0, 1, \infty$, we obtain a smooth dense open subset $S$ of the closure of the image of this cover in the normalized critically marked space, with $\dim S = r$ and \'etale projection to the smooth locus of the image in $\Md$.
+\item The geometric generic map over $S$ is nonexceptional, and Zariski density of PCF parameters (as well as, over $\overline{\QQ}$, of parameters satisfying~\eqref{eq:small-crit-height}) transfers in both directions between $V$ and $S$. In addition, $S$ is defined over $\overline{\QQ}$ whenever $V$ is defined over $\overline{\QQ}$ or whenever PCF parameters are Zariski dense in $V$.
+\item Any dynamical relation over $\CC(V)$ remains a relation over $\CC(S)$. The forward-orbit closure of any tuple of marks is proper over $\CC(S)$ if and only if it is proper over $\CC(V)$. Any preperiodic correspondence for a pair of marks over $\overline{\CC(S)}$ descends to a forward-invariant multihomogeneous equation over $\CC(V)$ with both projections finite.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), we mark three distinct repelling cycles near a smooth complex point, choose the irreducible algebraic component through that germ, and conjugate them to $0, 1, \infty$ with fixed periods. Above each conjugacy class in $\Md$, we have only finitely many choices of periodic points of fixed periods and marked critical points, so $\dim S = r$. When we shrink $S$, the projection to the smooth image in $\Md$ is \'etale~\cite[\S\S2.1--2.3]{DMY}.
+
+For~(2), outside the flexible Latt\`es locus every exceptional map is PCF and the non-flexible PCF classes form a countable set of algebraic points; since $r > 0$, we see that the geometric generic map is nonexceptional. Since a dominant morphism between irreducible varieties maps dense opens onto sets containing dense opens and dense sets to dense sets, we transfer PCF density both ways. Over $\overline{\QQ}$, $S$ is defined over $\overline{\QQ}$, and we transfer~\eqref{eq:small-crit-height} via algebraic points in nonempty fibers, since conjugation preserves canonical heights. Over $\CC$, suppose that PCF parameters are Zariski dense in $V$. Then those whose images in $\Md$ lie outside the flexible Latt\`es locus are still Zariski dense. By Thurston rigidity~\cite[\S2.2]{DMY}, each such PCF class has a $\overline{\QQ}$-representative, so every corresponding normalized marked representative is algebraic, and by linear equations on polynomial coefficients vanishing there we descend the closure to $\overline{\QQ}$.
+
+For~(3), a relation over $\CC(V)$ remains a relation after finite extension and conjugation. By the evaluation-matrix argument of Lemma~\ref{lem:repelling-prep}, we know that the forward-orbit closure of any fixed tuple is proper after extension if and only if it was proper before; in~\S10, we need only a nonzero multihomogeneous equation that vanishes on that closure at all times, not an invariant divisor. Given a pair on a preperiodic correspondence, we unite its forward images and Galois conjugates to form an invariant equation as in~\cite{BD}; we then pull it back to a finite extension of $\CC(V)$ and unite its conjugates to descend it to $V$ with both projections finite.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{BIJMST}
+\raggedright
+
+\bibitem[BD]{BD}
+M.~Baker and L.~DeMarco, \emph{Special curves and postcritically finite polynomials}, Forum Math.\ Pi \textbf{1} (2013), e3, 35~pp., doi:10.1017/fmp.2013.2.
+
+\bibitem[BIJMST]{BIJMST}
+R.~Benedetto, P.~Ingram, R.~Jones, M.~Manes, J.~H.~Silverman, and T.~J.~Tucker, \emph{Current trends and open problems in arithmetic dynamics}, Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{56} (2019), no.~4, 611--685, doi:10.1090/bull/1665.
+
+\bibitem[BJX]{BJX}
+F.~Bianchi, Z.~Ji, and J.~Xie, \emph{Equilibrium webs and stability for arbitrary families of endomorphisms of projective spaces}, arXiv:2611.06211 (2026).
+
+\bibitem[DeM18]{DeM18}
+L.~DeMarco, \emph{Critical orbits and arithmetic equidistribution}, in \emph{Proceedings of the International Congress of Mathematicians---Rio de Janeiro 2018}, World Scientific, 2018, pp.~1847--1866.
+
+\bibitem[DMY]{DMY}
+L.~DeMarco, N.~M.~Mavraki, and H.~Ye, \emph{Bounded geometry for PCF-special subvarieties}, Forum Math.\ Pi \textbf{14} (2026), e4, 22~pp., doi:10.1017/fmp.2026.10024.
+
+\bibitem[DS]{DS}
+T.-C.~Dinh and N.~Sibony, \emph{Dynamics in several complex variables: endomorphisms of projective spaces and polynomial-like mappings}, in \emph{Holomorphic Dynamical Systems}, Lecture Notes in Mathematics \textbf{1998}, Springer, 2010, pp.~165--294.
+
+\bibitem[DF]{DF}
+R.~Dujardin and C.~Favre, \emph{Distribution of rational maps with a preperiodic critical point}, Amer.\ J.\ Math.\ \textbf{130} (2008), no.~4, 979--1032, doi:10.1353/ajm.0.0009. Numbering follows arXiv:math/0601612v3.
+
+\bibitem[DFG]{DFG}
+R.~Dujardin, C.~Favre, and T.~Gauthier, \emph{When do two rational functions have locally biholomorphic Julia sets?}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{376} (2023), no.~3, 1601--1624, doi:10.1090/tran/8775. Numbering follows arXiv:2201.04116.
+
+\bibitem[GOV]{GOV}
+T.~Gauthier, Y.~Okuyama, and G.~Vigny, \emph{Approximation of non-archimedean Lyapunov exponents and applications over global fields}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{373} (2020), no.~12, 8963--9011, doi:10.1090/tran/8232. Numbering and pagination follow arXiv:1803.06859v2.
+
+\bibitem[Hutz14]{Hutz14}
+B.~Hutz, \emph{Postcritically finite maps in complex and arithmetic dynamics}, AIM Problem Lists, American Institute of Mathematics, \url{http://aimpl.org/finitedynamics/2/}
+
+\bibitem[JX]{JX}
+Z.~Ji and J.~Xie, \emph{DAO for curves}, arXiv:2302.02583 (2023).
+
+\bibitem[JX2]{JX2}
+Z.~Ji and J.~Xie, \emph{Genus and gonality of small curves, dynamical uniform boundedness, and bifurcation}, arXiv:2607.12561 (2026).
+
+\bibitem[JXL]{JXL}
+Z.~Ji and J.~Xie, \emph{Local rigidity of Julia sets}, arXiv:2302.02562 (2023).
+
+\bibitem[YZ]{YZ}
+X.~Yuan and S.-W.~Zhang, \emph{Adelic Line Bundles on Quasi-Projective Varieties}, Annals of Mathematics Studies \textbf{221}, Princeton University Press, 2026. Numbering follows the authors' text of June~17, 2025, arXiv:2105.13587v9.
+
+\end{thebibliography}
+
+\end{document}

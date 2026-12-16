@@ -1,0 +1,30 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "BakerDeMarcoDAO",
+  "definition_names": [],
+  "theorem_names": [
+    "BakerDeMarcoDAO.sec3_degree_recurrence",
+    "BakerDeMarcoDAO.sec3_riemann_hurwitz_twice",
+    "BakerDeMarcoDAO.sec4_scales_crossed",
+    "BakerDeMarcoDAO.sec7_interpolation",
+    "BakerDeMarcoDAO.sec7_intersection_bound_fails",
+    "BakerDeMarcoDAO.sec7_charged_curve_preperiodic",
+    "BakerDeMarcoDAO.sec8_top_power_of_square_zero",
+    "BakerDeMarcoDAO.sec8_canonical_height",
+    "BakerDeMarcoDAO.sec8_divisor_exclusion",
+    "BakerDeMarcoDAO.sec8_uniform_height",
+    "BakerDeMarcoDAO.sec9_zero_height_iff_preperiodic",
+    "BakerDeMarcoDAO.sec9_basis_from_top_product",
+    "BakerDeMarcoDAO.sec9_concavity_exchange",
+    "BakerDeMarcoDAO.sec9_mark_enters_product",
+    "BakerDeMarcoDAO.sec10_two_in_one_class",
+    "BakerDeMarcoDAO.sec10_whole_fiber_avoidance",
+    "BakerDeMarcoDAO.sec10_extra_orbit_finite",
+    "BakerDeMarcoDAO.sec10_landing"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
