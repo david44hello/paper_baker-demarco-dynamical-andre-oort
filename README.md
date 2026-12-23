@@ -1,11 +1,13 @@
 # The Baker–DeMarco (2013) Dynamical André–Oort Conjecture Proved in Every Dimension
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1.13` (December 16, 2026)  
-**Preprint Archive (Zenodo Concept DOI):** [10.5281/zenodo.25279919](https://doi.org/10.5281/zenodo.25279919)  
-**HexagonMath Preprint:** [hexagon:2612.02814](https://hexagonmath.org/2612.02814)
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/CPLHG.XGRGT  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25558852  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25279919  
+**Hexagon:** https://hexagonmath.org/2612.02814  
 
-This repository contains the frozen manuscript (`v1.13`) and Lean 4 formalization companion for *The Baker–DeMarco (2013) Dynamical André–Oort Conjecture Proved in Every Dimension*.
+This repository contains the frozen manuscript (`v2`) and Lean 4 formalization companion for *The Baker–DeMarco (2013) Dynamical André–Oort Conjecture Proved in Every Dimension*.
 
 ## Summary
 
@@ -15,27 +17,14 @@ We prove the dynamical André–Oort conjecture of Baker and DeMarco in every di
 
 | Path | Description |
 | --- | --- |
-| `paper/baker_demarco_dao_v1.13.pdf` | Frozen `v1.13` manuscript PDF (23 pages) |
-| `paper/baker_demarco_dao_v1.13.tex` | Public LaTeX source for `v1.13` (with `paper/fig1_before_after_dao.pdf` and `paper/fig2_inverse_branches_exchange.pdf`) |
-| `lean/` | Lean 4 formalization companion (start with [`lean/README.md`](lean/README.md) and [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md)) |
+| `paper/baker_demarco_dao_v2.pdf` | Frozen `v2` manuscript PDF |
+| `paper/baker_demarco_dao_v2.tex` | Public LaTeX source for `v2` (with `paper/fig1_before_after_dao.pdf` and `paper/fig2_inverse_branches_exchange.pdf`) |
+| `lean/` | Lean 4 formalization companion (pinned at tag [`v1.13`](https://github.com/david44hello/paper_baker-demarco-dynamical-andre-oort/tree/v1.13/lean)) |
 | `comparator/` | Frozen statement definitions and `lake comparator` configuration (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, figures, and repository metadata |
 
-## Lean 4 Verification Scope & Section Crosswalk (`v1.13`)
+## Lean 4 Verification
 
-In `lean/`, we verify eighteen algebraic, combinatorial, measure-theoretic, arithmetic, and real-analytic steps of the proofs using only Lean's standard axioms (sixteen proved unconditionally and two proved given the Riemann–Hurwitz formula and Northcott finiteness), checked with `lake comparator` using `nanoda 0.4.32`. Theorems A and B themselves remain outside the formalization, as Lean's library lacks bifurcation currents, equilibrium measures, the moduli space of rational maps, and adelic line bundles.
-
-**Section crosswalk (`lean/CLAIM_MAP.tsv` -> `v1.13`):**
-- Sections 3, 4, 7, 8, 9, and 10 keep the exact same section numbers in `v1.13` (`sec3_*`, `sec4_*`, `sec7_*`, `sec8_*`, `sec9_*`, `sec10_*`).
-- The full proof of the §3 degree and ramification estimates (`sec3_degree_recurrence`, `sec3_riemann_hurwitz_twice`) sits in **Appendix A**.
-- The uniform height proof for §8 (`sec8_uniform_height`) sits in **Appendix C**.
-
-To build and verify the Lean 4 companion locally:
-
-```bash
-cd lean
-lake build && lake env lean PrintAxioms.lean
-```
+Lean 4 source: https://github.com/david44hello/paper_baker-demarco-dynamical-andre-oort/tree/v1.13/lean (checked with `lake comparator` using `nanoda` 0.4.32). 7 of 18 checked statements are proved unconditionally (the interpolation and intersection-bound steps of Section 7, canonical-height existence from a one-step height bound, divisor exclusion from a uniform integral bound, and the uniform canonical-height estimate over a fixed field on the nonzero-resultant locus of Section 8 and Appendix C, and the whole-fiber avoidance and finite-fiber orbit steps of Section 10), and 11 (the degree recurrence and ramification identity of Section 3 and Appendix A, the dyadic scale-crossing estimate of Section 4, charged-curve preperiodicity of Section 7, the top-power identity of Section 8, the zero-canonical-height criterion, basis selection, volume-concavity exchange, and mark replacement of Section 9, and the pigeonhole and contraction-landing steps of Section 10) are proved from the Riemann–Hurwitz formula for the ramification identity, Northcott finiteness for the zero-height criterion, and, for the remaining nine statements, the paper's unformalized analytic, geometric, and dynamical premises established in Sections 2–10 (the homogeneous-substitution recurrence, inverse-branch scale bounds, positive-mass null-intersection orbit bounds, square-zero approximating forms, volume-concavity inequalities, equivalence-class coverage, and contraction-landing hypotheses), passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems A and B, bifurcation currents, equilibrium measures, moduli spaces of rational maps, and Yuan–Zhang adelic line bundles are not formalized as stated.
 
 ## License
 
